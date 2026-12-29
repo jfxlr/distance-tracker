@@ -8,3 +8,9 @@ A phone web app that tracks distance, time, average speed and pace, with a graph
 
 Activities are stored only in your browser. Keep the screen on while tracking.
 The whole app is `index.html`; there is no build step.
+
+## Sensor array (`sensors/`)
+
+Sci-fi console showing the phone's accelerometer, gyroscope and compass live: plots, numbers, vibration spectrum,
+artificial horizon, and a rotatable 3D map of estimated path, velocity, force and magnetic direction.
+iPhone browsers give only a compass heading, so magnetic x, y, z there are a calculated direction, not field strength.
