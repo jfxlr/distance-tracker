@@ -45,25 +45,25 @@ canvas{display:block;width:100%}.strip{height:118px}.spec{height:110px}
 #c3{height:min(46vh,430px);touch-action:none;cursor:grab}
 p{margin:0;text-transform:none;font:15px/1.4 'Helvetica Neue',Arial,sans-serif;color:var(--pe)}
 #note{background:#1c1a34;border-radius:14px;padding:10px 14px;margin-bottom:12px}#sim{background:var(--bl);min-height:44px;border-radius:22px;padding:0 18px;margin-top:8px;display:block}
-/* lab view: plain white instrument, no console frame */
-.sci{--ff:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--x:#008c7a;--y:#3457d5;--z:#c2306e;--mu:#56606d;--ru:#d5dae1;color-scheme:light;background:#fff;color:#111;text-transform:none}
-.sci #app{padding:10px 16px max(10px,env(safe-area-inset-bottom))}.sci button{text-transform:none;font-weight:500;font-size:16px;color:#111}.sci button:active{filter:brightness(.9)}.sci :focus-visible{outline-color:#3457d5}
+/* lab view: plain dark instrument, no console frame */
+.sci{--ff:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--mu:#9ba3ad;--ru:#30353c;color-scheme:dark;background:#121417;color:#eceff2;text-transform:none}
+.sci #app{padding:10px 16px max(10px,env(safe-area-inset-bottom))}.sci button{text-transform:none;font-weight:500;font-size:16px;color:#eceff2}.sci button:active{filter:brightness(1.4)}.sci :focus-visible{outline-color:#86a6ff}
 .sci .top,.sci .bot{background:none;border-radius:0;padding:0}.sci .top::before,.sci .bot::before{content:none}
 .sci .top>div{background:none;border-radius:0;padding:0;align-items:center}.sci .bot>div{background:none;border-radius:0;border-top:1px solid var(--ru);padding:10px 0 0;gap:8px}
-.sci h1{color:#111;font-size:21px;font-weight:600}.sci #hr{display:grid;grid-template-columns:auto auto;gap:0 2px}.sci #stat{grid-column:1/-1;color:var(--mu);font-size:13px;font-variant-numeric:tabular-nums}
-.sci .hb span,.sci #fb.act span{background:#fff;border:1px solid #9aa4b1;border-radius:6px;padding:7px 11px;font-size:14px}.sci #fb.act span{border-color:#3457d5;color:#2443b0}.sci #fb[aria-expanded=true] span{background:#111;color:#fff}
+.sci h1{color:#eceff2;font-size:21px;font-weight:600}.sci #hr{display:grid;grid-template-columns:auto auto;gap:0 2px}.sci #stat{grid-column:1/-1;color:var(--mu);font-size:13px;font-variant-numeric:tabular-nums}
+.sci .hb span,.sci #fb.act span{background:#121417;border:1px solid #5a626c;border-radius:6px;padding:7px 11px;font-size:14px}.sci #fb.act span{border-color:#86a6ff;color:#a9c0ff}.sci #fb[aria-expanded=true] span{background:#eceff2;color:#121417}
 .sci .mid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:0}
 .sci nav{flex-direction:row;gap:0;border-bottom:1px solid var(--ru);margin-bottom:12px}.sci nav i{display:none}
-.sci nav button{flex:1 1 auto;min-height:44px;background:none!important;justify-content:center;align-items:center;padding:0 4px;color:var(--mu);font-size:15px;border-bottom:2px solid transparent}.sci nav button[aria-pressed=true]{color:#111;border-color:#111}
-.sci h2{color:#111;font-size:15px}.sci h2 span{color:var(--mu)}
+.sci nav button{flex:1 1 auto;min-height:44px;background:none!important;justify-content:center;align-items:center;padding:0 4px;color:var(--mu);font-size:15px;border-bottom:2px solid transparent}.sci nav button[aria-pressed=true]{color:#eceff2;border-color:#eceff2}
+.sci h2{color:#eceff2;font-size:15px}.sci h2 span{color:var(--mu)}
 .sci .xyz div{border-left-width:3px;border-radius:0;padding-left:9px;line-height:1.2}.sci .nums{line-height:1.2}
-.sci .xyz small,.sci .nums small{color:var(--mu);font-size:13px}.sci .xyz b,.sci .nums b{color:#111;font-size:22px;font-weight:500}
+.sci .xyz small,.sci .nums small{color:var(--mu);font-size:13px}.sci .xyz b,.sci .nums b{color:#eceff2;font-size:22px;font-weight:500}
 .sci .strip{height:146px}.sci .spec{height:130px}.sci p{color:var(--mu);font-family:var(--ff)}
-.sci .pills{gap:0;border:1px solid #9aa4b1;border-radius:7px;overflow:hidden}.sci .pills button{background:#fff;border-radius:0;font-size:14px}.sci .pills button+button{border-left:1px solid var(--ru)}.sci .pills button[aria-pressed=true]{background:#111;color:#fff}
-.sci .bot button{background:#fff;border:1px solid #9aa4b1;border-radius:7px}.sci .bot #go{background:#111;color:#fff;border-color:#111}.sci .bot #zero{background:#fff}.sci #snd{display:none}
-.sci #note{background:#f3f5f8;border-radius:7px}.sci #note p{color:#111}.sci #sim{background:#fff;border:1px solid #9aa4b1;border-radius:7px}
-.sci #fil{left:0;background:#fff;border:1px solid #9aa4b1;border-radius:10px;box-shadow:0 6px 28px #0003}.sci #fil header{background:#fff;color:#111;font-size:17px;font-weight:600}.sci #fil h3{color:#111;font-size:15px}.sci #fil label{color:var(--mu);font-size:14px}
-.sci #fil button{background:#fff;color:#111;border:1px solid var(--ru);border-radius:7px;font-size:14px}.sci #fil button[aria-pressed=true]{background:#111;color:#fff;border-color:#111}.sci #fil header button{background:none;border:0;color:#2443b0}
+.sci .pills{gap:0;border:1px solid #5a626c;border-radius:7px;overflow:hidden}.sci .pills button{background:#121417;border-radius:0;font-size:14px}.sci .pills button+button{border-left:1px solid var(--ru)}.sci .pills button[aria-pressed=true]{background:#eceff2;color:#121417}
+.sci .bot button{background:#121417;border:1px solid #5a626c;border-radius:7px}.sci .bot #go{background:#eceff2;color:#121417;border-color:#eceff2}.sci .bot #zero{background:#121417}.sci #snd{display:none}
+.sci #note{background:#1e2227;border-radius:7px}.sci #note p{color:#eceff2}.sci #sim{background:#121417;border:1px solid #5a626c;border-radius:7px}
+.sci #fil{left:0;background:#121417;border:1px solid #5a626c;border-radius:10px;box-shadow:0 6px 28px #000a}.sci #fil header{background:#121417;color:#eceff2;font-size:17px;font-weight:600}.sci #fil h3{color:#eceff2;font-size:15px}.sci #fil label{color:var(--mu);font-size:14px}
+.sci #fil button{background:#121417;color:#eceff2;border:1px solid var(--ru);border-radius:7px;font-size:14px}.sci #fil button[aria-pressed=true]{background:#eceff2;color:#121417;border-color:#eceff2}.sci #fil header button{background:none;border:0;color:#a9c0ff}
 </style></head><body>
 <div id="app">
 <div class="top"><div><h1>Sensor array</h1><div id="hr"><div id="stat" role="status">Standby</div><button id="th" class="hb"><span>Lab view</span></button><button id="fb" class="hb" aria-expanded="false" aria-controls="fil">Filters</button></div></div></div>
@@ -89,10 +89,10 @@ p{margin:0;text-transform:none;font:15px/1.4 'Helvetica Neue',Arial,sans-serif;c
 </div>
 <script>
 {
-const $=i=>document.getElementById(i),R=Math.PI/180,LAB={x:'#008c7a',y:'#3457d5',z:'#c2306e'},TNG={x:'#1f9e8f',y:'#5b7cff',z:'#d6457f'},AX=['x','y','z'];
-let sci=false,C=TNG;try{sci=localStorage.getItem('sen-lab')==='1'}catch{}
+const $=i=>document.getElementById(i),R=Math.PI/180,C={x:'#1f9e8f',y:'#5b7cff',z:'#d6457f'},AX=['x','y','z'];
+let sci=false;try{sci=localStorage.getItem('sen-lab')==='1'}catch{}
 // canvas colors: each console color has a lab-view counterpart
-const INK={'#fff':'#111','#ffcc99':'#333c47','#cc99cc':'#56606d','#2c3566':'#dfe3e8','#6272b8':'#8a94a2','#4b3558':'#d5dae1','#2e2138':'#e5e8ed','#99aaff':'#3457d5','#7a5c86':'#b4bcc7','#4a5bb0':'#cfe0f5','#5c3a66':'#e3ddd3','#e58ab0a0':'#c2306e70','#ffffff90':'#00000060'};
+const INK={'#fff':'#eceff2','#ffcc99':'#eceff2','#cc99cc':'#9ba3ad','#2c3566':'#2a2f35','#6272b8':'#5a626c','#4b3558':'#30353c','#2e2138':'#262a30','#99aaff':'#86a6ff','#7a5c86':'#4a515a','#4a5bb0':'#2b4468','#5c3a66':'#3a342d','#e58ab0a0':'#d6457f90'};
 const tint=c=>sci&&INK[c]||c;
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.hypot(...a);
 // rotation from device axes to earth axes (z up), from the browser's alpha, beta, gamma
@@ -255,7 +255,7 @@ let yaw=.7,tilt=.45,drag=null,touched=matchMedia('(prefers-reduced-motion:reduce
 $('c3').onpointerdown=e=>{drag=[e.clientX,e.clientY];touched=true;$('c3').setPointerCapture(e.pointerId)};
 $('c3').onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.01;tilt=Math.max(-1.5,Math.min(1.5,tilt+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY]};
 $('c3').onpointerup=$('c3').onpointercancel=()=>drag=null;
-const RAMPS=[['#2f3570','#4450a8','#5f75d6','#829ff2','#adcaff','#e6f2ff'],['#b3c0ea','#8fa2e2','#6b83da','#4a65cc','#2c47a8','#16286b']];
+const RAMP=['#2f3570','#4450a8','#5f75d6','#829ff2','#adcaff','#e6f2ff'];
 function view3(){
  const [g,w,h]=fit($('c3')),d=cloud[kind];if(!touched)yaw+=.003;
  let mid=[0,0,0],ext=.0001;
@@ -270,7 +270,7 @@ function view3(){
  AX.forEach((k,i)=>{const e=[-1,-1,-1];e[i]=1.12;const q=Q(e);line(g,[Q([-1,-1,-1]),q],C[k],2);text(g,kind==='path'||kind==='vel'?['E','N','Up'][i]:k,q[0]+4,q[1]-4,'#fff')});
  text(g,`Box ${+(box*2).toPrecision(3)}${kind==='mag'&&!real?'':' '+(KIND[kind][1]||'µT')} wide`,2,16,'#cc99cc');
  if(kind!=='path')line(g,[Q([-.05,0,0]),Q([.05,0,0])],'#fff',1),line(g,[Q([0,0,-.05]),Q([0,0,.05])],'#fff',1);
- const m=Math.max(.05,...d.map(p=>p[3])),col=p=>RAMPS[+sci][Math.min(5,Math.floor(p[3]/m*5.99))];
+ const m=Math.max(.05,...d.map(p=>p[3])),col=p=>RAMP[Math.min(5,Math.floor(p[3]/m*5.99))];
  // paths are measured from the gyro's reference; turn them so that N is north
  const c=Math.cos((off||0)*R),s=Math.sin((off||0)*R),E=v=>kind==='path'||kind==='vel'?[v[0]*c+v[1]*s,-v[0]*s+v[1]*c,v[2]]:v,ec=E(mid);
  const pts=d.map(p=>P(E(p),ec));
@@ -324,7 +324,7 @@ function menu(){
  $('fil').scrollTop=y;
  const n=Object.keys(DEF).filter(k=>F[k]!==DEF[k]).length+(tare?1:0);$('fb').innerHTML=`<span>Filters${n?' · '+n:''}</span>`;$('fb').classList.toggle('act',n>0);
 }
-function theme(){C=sci?LAB:TNG;document.body.classList.toggle('sci',sci);$('th').firstChild.textContent=sci?'TNG':'Lab view';$('th').setAttribute('aria-label',sci?'Switch to TNG console':'Switch to lab view');document.querySelector('[name=theme-color]').content=sci?'#ffffff':'#000000'}
+function theme(){document.body.classList.toggle('sci',sci);$('th').firstChild.textContent=sci?'TNG':'Lab view';$('th').setAttribute('aria-label',sci?'Switch to TNG console':'Switch to lab view');document.querySelector('[name=theme-color]').content=sci?'#121417':'#000000'}
 $('th').onclick=()=>{sci=!sci;try{localStorage.setItem('sen-lab',sci?'1':'0')}catch{}theme();beep(900,1600)};
 theme();
 const open=o=>{$('fil').hidden=!o;$('fb').setAttribute('aria-expanded',o)};
