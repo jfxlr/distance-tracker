@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Distance tracker</title>
+<meta name="claude:search" content="A phone tracker for walks, runs and rides, similar to a simple Strava. Start, pause, stop or clear an activity to see distance, time, average speed and pace, with a graph of distance or speed over time. Estimates distance from the phone's motion sensors by counting steps, uses GPS where the browser allows it, combines both, or counts laps of a known distance. Saves past activities. Styled like a red running track with white lane lines.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tracker"><meta name="theme-color" content="#b9361f">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1110);--ink:light-dark(#2a1512,#fbeeea);--soft:light-dark(#76564f,#c9a9a1);--line:light-dark(#ecdcd7,#40292400);--track:light-dark(#b9361f,#8f2817)}
+:root{--line:light-dark(#ecdcd7,#402924)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+header,main{padding-inline:max(16px,calc(50vw - 340px))}
+header{background:var(--track);color:#fff;padding-block:12px 14px}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:8px;padding:0 14px;background:none;cursor:pointer;font-weight:600;touch-action:manipulation}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+h1{font-size:17px;margin:0;font-weight:600}
+h2{font:700 28px/1.1 'Barlow Condensed',sans-serif;margin:28px 0 8px}
+.seg{display:flex}.seg button{border-bottom:3px solid transparent;border-radius:0;padding:0 12px}
+.seg button[aria-pressed=true]{border-color:currentColor}
+.big{font:700 clamp(92px,30vw,150px)/.9 'Barlow Condensed',Impact,sans-serif;font-variant-numeric:tabular-nums;margin:6px 0 10px}
+.big small{font-size:.28em;margin-left:.2em}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+.figs dt{font-size:14px}.figs dd{margin:0;font:700 clamp(27px,8.4vw,40px)/1.1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.figs dd small{font-size:.5em;margin-left:.15em}
+svg{display:block;width:100%;height:210px;touch-action:pan-y;font:13px Barlow,sans-serif}
+#read{min-height:20px;font-size:14px;margin:0;text-align:right}
+#act{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}#act button{flex:1;padding:0 6px;min-height:56px;font-size:18px;border:2px solid var(--track)}
+#act .go{background:var(--track);color:#fff;flex:1 0 100%}
+#msg{margin:12px 0 0;color:var(--soft)}
+.lap{margin-top:10px}.lap input{width:96px;height:44px;border:1px solid var(--soft);border-radius:8px;background:var(--bg);padding:0 10px;font-size:16px}
+ul{list-style:none;padding:0;margin:0 0 90px}li{display:flex;border-top:1px solid var(--line)}
+li .open{flex:1;text-align:left;padding:10px 0;display:grid;grid-template-columns:1fr auto;gap:0 12px}
+li b{font:700 24px/1.2 'Barlow Condensed',sans-serif}li span{font-weight:400;color:var(--soft)}li .open>:nth-child(even){text-align:right}
+li .open:disabled{opacity:.55}
+#toast{position:fixed;inset:auto 16px 16px;max-width:680px;margin:auto;background:var(--ink);color:var(--bg);border-radius:8px;padding:4px 6px 4px 16px}
+#toast button{text-decoration:underline}
+</style></head><body>
+<header>
+ <div class="row"><h1 id="head">Distance</h1><div class="seg" aria-label="Units"><button id="mi">mi</button><button id="km">km</button></div></div>
+ <div class="big"><span id="dist">0.00</span><small id="du">mi</small></div>
+ <dl class="figs"><div><dt>Time</dt><dd id="time">0:00</dd></div><div><dt>Average speed</dt><dd><span id="avg">–</span><small id="su">mph</small></dd></div><div><dt>Average pace</dt><dd><span id="pace">–</span><small id="pu">/mi</small></dd></div></dl>
+ <div class="row" style="margin-top:8px"><div class="seg" aria-label="Graph"><button id="gd">Distance</button><button id="gs">Speed</button></div><p id="read" aria-live="off"></p></div>
+ <svg id="chart" role="img" aria-label="Graph over time"></svg>
+</header>
+<main>
+ <div id="modes" class="seg" aria-label="Measure distance with" style="padding-top:8px"><button id="mg">GPS</button><button id="ms">Steps</button><button id="mb">Both</button><button id="ml">Laps</button></div>
+ <div id="act"></div>
+ <p id="msg" role="status"></p>
+ <label id="lapset" class="lap row" style="justify-content:flex-start">Each lap is <input id="lapd" type="number" inputmode="decimal" min="0" step="any"> <span id="lapu">mi</span></label>
+ <form id="cal" class="lap row" style="justify-content:flex-start;flex-wrap:wrap"><label>Know the real distance? <input id="cald" type="number" inputmode="decimal" min="0" step="any"> <span id="calu">mi</span></label><button style="border:2px solid var(--track)">Calibrate my stride</button></form>
+ <h2>Past activities</h2><p id="none">Finished activities are saved here.</p><ul id="list"></ul>
+</main>
+<div id="toast" class="row" role="status" hidden><span></span><button id="undo">Undo</button></div>
+<script>
+{
+const $=i=>document.getElementById(i),
+ get=(k,d)=>{try{return JSON.parse(localStorage.getItem('trk-'+k))??d}catch{return d}},
+ put=(k,v)=>{try{localStorage.setItem('trk-'+k,JSON.stringify(v))}catch{}};
+// Claude's page frame blocks location, so GPS is offered only on a normal web address
+const inClaude=!!window.claude||self!==top, gpsOK=!inClaude&&isSecureContext&&'geolocation' in navigator;
+const fresh=()=>({status:'idle',acc:0,since:0,dist:0,pts:[[0,0]],start:0,steps:0});
+let P=get('prefs',{unit:'mi',graph:'dist',mode:'both',lap:400,cal:1}), stepsOK=typeof DeviceMotionEvent!=='undefined', S=get('live',null)||fresh(), runs=get('runs',[]), db=null, V=null, watch=null, anchor=null, lock=null, note='', cross=null, geom=null, tt;
+P.cal||=1;
+const usesGPS=()=>P.mode==='gps'||P.mode==='both',usesSteps=()=>P.mode==='step'||P.mode==='both';
+if(!gpsOK&&usesGPS())P.mode='step';
+if(!stepsOK&&P.mode==='both')P.mode='gps';
+if(!stepsOK&&P.mode==='step')P.mode='lap';
+const U=()=>P.unit==='mi'?{m:1609.344,d:'mi',s:'mph'}:{m:1000,d:'km',s:'km/h'};
+const elapsed=()=>S.acc+(S.status==='run'?Date.now()-S.since:0);
+const clock=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60,z=n=>String(n).padStart(2,'0');return h?`${h}:${z(m)}:${z(s%60)}`:`${m}:${z(s%60)}`};
+const speed=(m,ms)=>ms>0?m/U().m/(ms/3.6e6):0;
+const pace=(m,ms)=>{const p=m>0?ms/(m/U().m):0;return p&&p<6e6?clock(p):'–'};
+const keep=()=>put('live',S.status==='idle'?null:S);
+
+// distance
+const hav=(a,b)=>{const r=Math.PI/180,x=Math.sin((b.la-a.la)*r/2),y=Math.sin((b.lo-a.lo)*r/2);return 12742000*Math.asin(Math.sqrt(x*x+Math.cos(a.la*r)*Math.cos(b.la*r)*y*y))};
+// Both: GPS sets the distance; steps since the last good fix fill in until the next one
+let base=0,prov=0,acc=null,heardSteps=false,lg=0,ls=0;
+function learn(g,st){lg+=g;ls+=st;if(lg<150)return;const f=lg/ls;lg=ls=0;if(f>.6&&f<1.6){P.cal*=1+(f-1)*.5;put('prefs',P)}}
+function onPos(p){
+ if(S.status!=='run')return;
+ const c=p.coords,n={la:c.latitude,lo:c.longitude,t:p.timestamp};
+ const both=P.mode==='both';acc=c.accuracy;
+ if(acc>40){note=both?'':`Weak GPS signal (within ${Math.round(acc)} m). Waiting for a better one.`;return paint()}
+ note=both?'':'GPS is on. Keep this screen open: tracking stops if the phone locks.';
+ if(!anchor){anchor=n;base=S.dist;prov=0}
+ else{
+  let d=hav(anchor,n);const dt=(n.t-anchor.t)/1000;
+  // ignore wobble while standing still, and impossible jumps
+  const need=both&&!prov&&heardSteps?Math.max(10,acc):Math.max(5,acc*.5);
+  if(d>=need&&dt>0&&d/dt<90){
+   if(both&&prov){
+    if(dt<12&&acc<=15)learn(d,prov);
+    if(dt>15)d=Math.max(d,prov); // after a signal gap the straight line cuts corners, so trust the steps if longer
+   }
+   base+=d;prov=0;anchor=n;S.dist=Math.max(S.dist,base);
+   const e=elapsed();if(!both||e-S.pts.at(-1)[0]>3000)S.pts.push([e,S.dist]);keep();
+  }
+ }
+ paint();
+}
+// steps: vertical acceleration (gravity direction comes from the phone's own accelerometer and gyroscope fusion),
+// smoothed, one peak per step; step length grows with the bounce (Weinberg), scaled by the calibration
+const STRIDE=.47;
+let M=null,perms=null,permState='',heard=0;
+const newM=()=>({t:0,v:0,g:null,hi:0,lo:0,up:false,last:0,amp:0,gap:0,wait:[],cad:0});
+function onMotion(e){
+ const G=e.accelerationIncludingGravity,a=e.acceleration;
+ if(!G||G.x===null||S.status!=='run')return;
+ heard=performance.now();
+ const t=heard/1000,dt=Math.min(.1,Math.max(.001,t-M.t)),mag=Math.hypot(G.x,G.y,G.z);
+ let v;
+ if(a&&a.x!==null){const x=G.x-a.x,y=G.y-a.y,z=G.z-a.z;v=(a.x*x+a.y*y+a.z*z)/(Math.hypot(x,y,z)||1)}
+ else{M.g=M.g===null?mag:M.g+(mag-M.g)*dt/(1+dt);v=mag-M.g}
+ M.t=t;M.v+=(v-M.v)*dt/(.05+dt);v=M.v;
+ M.lo=Math.min(M.lo,v);M.hi=Math.max(M.hi,v);
+ if(!M.up&&v>Math.max(.7,M.amp*.2)){M.up=true;M.hi=v}
+ else if(M.up&&v<0){
+  M.up=false;const gap=t-M.last;
+  if(gap<.27)return;
+  const size=M.hi-M.lo;M.last=t;M.lo=v;M.hi=v;
+  // only a steady rhythm counts, so picking the phone up doesn't
+  if(gap>1.5||(M.gap&&Math.abs(gap-M.gap)>.45*M.gap)){M.wait=[];M.amp=size}
+  M.amp+=(size-M.amp)*.2;M.gap=gap>1.5?0:gap;
+  const len=Math.min(1.7,Math.max(.3,STRIDE*size**.25))*P.cal;
+  if(M.wait){M.wait.push(len);if(M.wait.length<6)return;M.wait.forEach(count);M.wait=null}else count(len);
+  M.cad=M.gap?M.cad?M.cad*.8+12/M.gap:60/M.gap:0;
+ }
+}
+function count(len){heardSteps=true;if(P.mode==='both'){prov+=len;S.dist=Math.max(S.dist,base+prov)}else S.dist+=len;S.steps=(S.steps||0)+1;const e=elapsed();if(e-S.pts.at(-1)[0]>3000){S.pts.push([e,S.dist]);keep()}}
+const noMotion=()=>{note='No motion sensor data here. Open this page in Safari or Chrome on your phone and allow motion access, or use Laps.'};
+async function motionReady(){
+ if(perms&&permState!=='granted'){
+  try{note='Allow motion access, then tap Start.';paint();const r=await perms.request(['motion']);permState=await perms.state('motion');if(permState!=='granted'){noMotion();return false}}catch{noMotion();return false}
+ }
+ if(DeviceMotionEvent.requestPermission){try{if(await DeviceMotionEvent.requestPermission()==='denied'){noMotion();return false}}catch{noMotion();return false}}
+ return true;
+}
+function onErr(e){
+ if(P.mode==='both'){acc=null;if(e.code===1)note='Location is blocked, so this is using steps only. Allow location for this site to use GPS.';return paint()}
+ if(e.code===1){note='Location is blocked. Allow it for this site in your browser settings, or use Laps.';if(S.status==='run')pause()}
+ else note='No GPS signal yet. Try outdoors with a clear view of the sky.';
+ paint();
+}
+function sensors(on){
+ if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null}
+ anchor=null;removeEventListener('devicemotion',onMotion);
+ base=S.dist;prov=0;acc=null;heardSteps=false;lg=ls=0;
+ if(on&&usesSteps()){M=newM();heard=performance.now();addEventListener('devicemotion',onMotion)}
+ if(on&&usesGPS())watch=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+ if(on)awake();else{lock?.release?.().catch(()=>{});lock=null}
+}
+async function awake(){try{lock=await navigator.wakeLock.request('screen');if(S.status!=='run'){lock.release();lock=null}}catch{}}
+document.addEventListener('visibilitychange',()=>{heard=performance.now();if(!document.hidden&&S.status==='run')awake()});
+
+// controls
+async function ready(){
+ if(!usesSteps())return true;
+ const ok=await motionReady();return ok||P.mode==='both'; // Both carries on with GPS alone
+}
+async function setMode(m){
+ if((m==='gps'||m==='both')&&!gpsOK){note=inClaude?'GPS and Both need the web version of this app. Claude blocks location here.':'This browser has no location access.';return paint()}
+ if(m===P.mode)return;
+ const was=P.mode,live=S.status==='run';P.mode=m;note='';
+ if(S.status!=='idle'){if(live&&!await ready()){P.mode=was;return paint()}S.mixed=true;if(live&&S.status==='run')sensors(true);keep()}
+ put('prefs',P);paint();
+}
+async function begin(){if(!await ready())return paint();V=null;cross=null;S=fresh();S.start=Date.now();note=P.mode==='gps'?'Finding GPS…':P.mode==='both'?'':P.mode==='step'?'Start walking. Counting begins after a few steady steps.':'Tap Add lap each time you complete one.';go()}
+async function resume(){if(!await ready())return paint();note='';go()}
+function go(){S.since=Date.now();S.status='run';sensors(true);keep();paint()}
+function pause(){S.acc=elapsed();S.status='pause';if(P.mode!=='lap')S.pts.push([S.acc,S.dist]);sensors(false);keep();paint()}
+function lap(){if(!(P.lap>0)){note='Set a lap distance first.';return paint()}S.dist+=P.lap;S.pts.push([elapsed(),S.dist]);keep();paint()}
+function unlap(){if(S.pts.length<2)return;S.pts.pop();S.dist=S.pts.at(-1)[1];keep();paint()}
+function finish(){
+ if(S.status==='run')pause();
+ const n=S.pts.length,k=Math.ceil(n/800),r={id:'r'+S.start,start:S.start,ms:S.acc,dist:S.dist,mode:S.mixed?'mixed':P.mode,steps:S.steps||0,cal:P.cal,pts:JSON.stringify(S.pts.filter((_,i)=>i%k===0||i===n-1).map(p=>[Math.round(p[0]),Math.round(p[1]*10)/10]))};
+ S=fresh();keep();add(r);V=r;cross=null;note='';toast('Activity saved');paint();
+}
+function blank(){V=null;cross=null;note='';paint();scrollTo(0,0)}
+function clear(){if(S.status==='run')pause();const old=S;S=fresh();keep();blank();toast('Cleared without saving',()=>{if(S.status!=='idle')return;V=null;S=old;keep();paint()})}
+function add(r){runs=[r,...runs.filter(x=>x.id!==r.id)].sort((a,b)=>b.start-a.start);store();up(r)}
+// anything not confirmed by the database stays in this browser
+function store(){put('runs',runs)}
+function up(r){db?.doc('runs/'+r.id).set(r).catch(()=>toast('Saved on this phone only'))}
+function del(r){runs=runs.filter(x=>x.id!==r.id);store();const gone=get('gone',[]);put('gone',[...gone,r.id]);db?.doc('runs/'+r.id).delete().catch(()=>{});if(V===r)V=null;paint();toast('Activity deleted',()=>{put('gone',get('gone',[]).filter(i=>i!==r.id));add(r);paint()})}
+function toast(t,undo){clearTimeout(tt);$('toast').hidden=false;$('toast').firstElementChild.textContent=t;$('undo').hidden=!undo;$('undo').onclick=()=>{$('toast').hidden=true;undo()};tt=setTimeout(()=>$('toast').hidden=true,undo?7000:2500)}
+
+// drawing
+let actKey='',listKey='';
+function paint(){
+ const u=U(),A=V?{ms:V.ms,dist:V.dist}:{ms:elapsed(),dist:S.dist},idle=S.status==='idle';
+ $('head').textContent=V?new Date(V.start).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):S.status==='pause'?'Paused':'Distance';
+ $('dist').textContent=(A.dist/u.m).toFixed(A.dist/u.m>=100?1:2);$('time').textContent=clock(A.ms);
+ $('avg').textContent=A.dist?speed(A.dist,A.ms).toFixed(1):'–';$('pace').textContent=pace(A.dist,A.ms);
+ $('du').textContent=$('lapu').textContent=u.d;$('su').textContent=u.s;$('pu').textContent='/'+u.d;
+ for(const [i,on] of [['mi',P.unit==='mi'],['km',P.unit==='km'],['gd',P.graph==='dist'],['gs',P.graph==='speed'],['mg',P.mode==='gps'],['ms',P.mode==='step'],['mb',P.mode==='both'],['ml',P.mode==='lap']])$(i).setAttribute('aria-pressed',on);
+ $('modes').hidden=!!V||(!idle&&P.mode==='lap');$('ml').hidden=!idle;$('ms').hidden=$('mb').hidden=!stepsOK;$('cal').hidden=!(V&&V.mode==='step'&&V.dist>0);$('calu').textContent=u.d;$('lapset').hidden=P.mode!=='lap'||!idle;
+ const n=V?V.steps:S.steps,walking=S.status==='run'&&usesSteps()&&M&&performance.now()/1000-M.last<2;
+ $('msg').textContent=P.mode==='both'&&!idle&&!note?`${acc===null?'Finding GPS, counting steps meanwhile':acc>40?'GPS is weak, so steps are filling in':`GPS within ${Math.round(P.unit==='mi'?acc*3.28084:acc)} ${P.unit==='mi'?'ft':'m'}`}. ${(n||0).toLocaleString()} steps${walking&&M.cad?`, ${Math.round(M.cad)} per minute`:''}. Keep this screen on.`:idle&&!V&&!note&&P.mode==='both'?'GPS measures the distance, and steps fill in when the signal is weak. For cycling or driving, choose GPS.':P.mode==='step'&&!V&&n&&!idle?`${n.toLocaleString()} steps${walking&&M.cad?`, ${Math.round(M.cad)} per minute`:''}. Keep this screen on.`:note||(V&&n?`${n.toLocaleString()} steps, about ${(V.dist/n*(P.unit==='mi'?3.28084:1)).toFixed(P.unit==='mi'?1:2)} ${P.unit==='mi'?'ft':'m'} each.`:idle&&P.mode==='step'?'Estimates distance from the phone’s accelerometer and gyroscope. For walking and running, with the phone in a pocket or hand.':'');
+ const end=[['Stop',finish],['Clear',clear]];
+ const B={idle:V?[['New activity',blank,1]]:[['Start',begin,1]],run:P.mode==='lap'?[['Add lap',lap,1],['Undo',unlap],['Pause',pause],...end]:[['Pause',pause,1],...end],pause:[['Resume',resume,1],...end]}[S.status];
+ const k=B.map(b=>b[0]).join();
+ if(k!==actKey){actKey=k;$('act').replaceChildren(...B.map(([t,f,g])=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;if(g)b.className='go';return b}))}
+ const lk=JSON.stringify([runs.map(r=>r.id),P.unit,idle]);
+ if(lk!==listKey){listKey=lk;$('none').hidden=runs.length>0;$('list').replaceChildren(...runs.map(r=>{
+  const li=document.createElement('li'),o=document.createElement('button'),x=document.createElement('button');o.className='open';o.disabled=!idle;
+  const c=(g,t)=>{const e=document.createElement(g);e.textContent=t;o.append(e)};
+  c('b',(r.dist/u.m).toFixed(2)+' '+u.d);c('b',clock(r.ms));c('span',new Date(r.start).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}));c('span',speed(r.dist,r.ms).toFixed(1)+' '+u.s+' average');
+  o.onclick=()=>{V=r;cross=null;note='';paint();scrollTo(0,0)};x.textContent='Delete';x.onclick=()=>del(r);li.append(o,x);return li}))}
+ draw();
+}
+function series(){
+ let p=V?JSON.parse(V.pts):S.pts;
+ if(!V&&P.mode!=='lap'&&S.status==='run')p=[...p,[elapsed(),S.dist]];
+ if(P.graph==='dist')return p.map(q=>[q[0],q[1]/U().m]);
+ let j=0;return p.slice(1).map((q,i)=>{while(j<i&&q[0]-p[j][0]>20000)j++;return [q[0],speed(q[1]-p[j][1],q[0]-p[j][0])]});
+}
+const nice=v=>{const e=10**Math.floor(Math.log10(v)),f=v/e;return (f<=1?1:f<=2?2:f<=4?4:f<=5?5:10)*e};
+function draw(){
+ const el=$('chart'),W=el.clientWidth,H=210,L=42,R=10,T=12,B=26,d=series(),u=U(),un=P.graph==='dist'?u.d:u.s;
+ if(!W)return;
+ const xm=Math.max(60000,d.at(-1)?.[0]||0,V?V.ms:0),step=nice(Math.max(P.graph==='dist'?.04:4,...d.map(p=>p[1]))/4),ym=step*4,
+  x=t=>L+t/xm*(W-L-R),y=v=>H-B-v/ym*(H-T-B);
+ let s='';
+ for(let i=0;i<5;i++){const v=step*i;s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#fff" stroke-opacity="${i?.35:.8}"/><text x="${L-8}" y="${y(v)+4}" fill="#fff" text-anchor="end">${+v.toFixed(3)}</text>`}
+ for(let i=0;i<3;i++)s+=`<text x="${x(xm*i/2)}" y="${H-6}" fill="#fff" text-anchor="${['start','middle','end'][i]}">${clock(xm*i/2)}</text>`;
+ const live=d.length>1||d[0]?.[1]>0;
+ if(live){
+  const path=d.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join(''),e=d.at(-1);
+  s+=`<path d="${path}L${x(e[0])} ${y(0)}L${x(d[0][0])} ${y(0)}Z" fill="#fff" fill-opacity=".14"/><path d="${path}" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const q=cross===null?e:d.reduce((a,b)=>Math.abs(b[0]-cross)<Math.abs(a[0]-cross)?b:a);
+  if(cross!==null)s+=`<line x1="${x(q[0])}" x2="${x(q[0])}" y1="${T}" y2="${H-B}" stroke="#fff"/>`;
+  s+=`<circle cx="${x(q[0])}" cy="${y(q[1])}" r="5" fill="#fff" stroke="var(--track)" stroke-width="2"/>`;
+  $('read').textContent=`${q[1].toFixed(P.graph==='dist'?2:1)} ${un} at ${clock(q[0])}`;
+ }else{s+=`<text x="${(L+W-R)/2}" y="${y(step*2)-10}" fill="#fff" text-anchor="middle" style="font-size:16px">Your graph draws here as you move</text>`;$('read').textContent=un}
+ el.innerHTML=s;geom={L,w:W-L-R,xm};
+}
+const point=e=>{if(!geom)return;const r=$('chart').getBoundingClientRect();cross=Math.min(1,Math.max(0,(e.clientX-r.left-geom.L)/geom.w))*geom.xm;draw()};
+$('chart').addEventListener('pointerdown',point);$('chart').addEventListener('pointermove',point);
+for(const t of ['pointerleave','pointercancel'])$('chart').addEventListener(t,()=>{cross=null;draw()});
+
+const lapField=()=>$('lapd').value=+(P.lap/U().m).toFixed(3);
+const pref=(k,v)=>()=>{P[k]=v;put('prefs',P);if(k==='unit')lapField();paint()};
+$('mi').onclick=pref('unit','mi');$('km').onclick=pref('unit','km');$('gd').onclick=pref('graph','dist');$('gs').onclick=pref('graph','speed');$('mg').onclick=()=>setMode('gps');$('ms').onclick=()=>setMode('step');$('mb').onclick=()=>setMode('both');$('ml').onclick=()=>setMode('lap');
+$('lapd').oninput=e=>{P.lap=(+e.target.value||0)*U().m;put('prefs',P)};
+$('cal').onsubmit=e=>{e.preventDefault();const m=+$('cald').value*U().m;if(!(m>0))return;
+ const f=m/V.dist;if(f<.4||f>2.5)return toast('That is too far from the estimate to use');
+ P.cal=(V.cal||1)*f;put('prefs',P);
+ const r={...V,cal:P.cal,dist:m,pts:JSON.stringify(JSON.parse(V.pts).map(p=>[p[0],Math.round(p[1]*f*10)/10]))};add(r);V=r;listKey='';$('cald').value='';paint();toast('Stride calibrated for next time')};
+lapField();
+if(S.status==='run')sensors(true); // reopened mid-activity
+let beat=0;
+setInterval(()=>{if(S.status!=='run')return;if(P.mode==='step'&&!document.hidden&&performance.now()-heard>2500){noMotion();S.steps?note='Motion readings stopped. Tap Resume to carry on.':0;pause();return}if(P.mode!=='lap'&&++beat%10===0&&elapsed()-S.pts.at(-1)[0]>9000){S.pts.push([elapsed(),S.dist]);keep()}paint()},1000);
+const ro=new ResizeObserver(()=>draw());ro.observe($('chart'));
+paint();
+
+// inside Claude, motion needs the viewer's yes, and Claude's own apps never provide it
+(async()=>{
+ const p=await window.claude?.use?.('permissions');if(!p)return;
+ try{permState=await p.state('motion');perms=p}catch{return}
+ if(permState==='unavailable'){stepsOK=false;if(P.mode==='step'&&S.status==='idle'){P.mode='lap';note='Motion sensors are blocked in the Claude app. Open this page in Safari or Chrome to use Steps.'}paint()}
+})();
+// inside Claude, activities are also kept with the page so they survive a cleared browser
+(async()=>{
+ const d=await window.claude?.use?.('db');if(!d)return;
+ try{
+  const snap=await d.collection('runs').get(),gone=new Set(get('gone',[])),have=new Set();db=d;
+  snap.docs.forEach(x=>{const r=x.data();have.add(r.id);if(gone.has(r.id))d.doc('runs/'+r.id).delete().catch(()=>{});else if(!runs.some(q=>q.id===r.id))runs.push({...r})});
+  if(!snap.metadata?.fromCache)runs.filter(r=>!have.has(r.id)).forEach(up);
+  runs.sort((a,b)=>b.start-a.start);store();paint();
+ }catch{db=d}
+})();
+}
+</script></body></html>
