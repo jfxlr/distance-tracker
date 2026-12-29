@@ -17,3 +17,5 @@ iPhone browsers give only a compass heading, so magnetic x, y, z there are a cal
 
 The Filters menu has low-pass, high-pass and median filters, phone or room axes, rate of change, running total,
 a zero point, units and plot settings. Peak force, the compass and the 3D map use unfiltered readings.
+
+The Lab view button swaps the console look for a plain white one with time axes; TNG switches back.
