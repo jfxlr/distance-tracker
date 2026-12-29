@@ -36,7 +36,7 @@ section>*{margin-bottom:12px}
 canvas{display:block;width:100%}.strip{height:118px}.spec{height:110px}
 .xyz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .xyz div{border-left:9px solid;border-radius:9px 0 0 9px;padding-left:7px;line-height:1.05}
-.xyz small,.nums small{font-size:14px;color:var(--li);display:block}.xyz b,.nums b{font-weight:600;font-size:27px;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.xyz small{text-transform:none;white-space:nowrap}.xyz small,.nums small{font-size:14px;color:var(--li);display:block}.xyz b,.nums b{font-weight:600;font-size:27px;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;line-height:1.05}
 .pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .pills button,.bot button{min-height:44px;border-radius:22px;padding:0 6px}.pills button{background:var(--n2);font-size:15px}.pills button[aria-pressed=true]{background:#fff}
@@ -123,7 +123,8 @@ function feed(k,v,smp){ // one reading through: axes, spikes, smoothing, drift, 
 }
 const feedAll=q=>{for(const k in HIST)if(q[k])feed(k,q[k],q)};
 function refilter(){chain={};if(rate>5)chainFs=rate;for(const k in HIST)HIST[k].length=FIL[k].length=0;RAW.forEach(feedAll)}
-const unit=k=>{const b=force(k)?F.g?'g':'m/s²':k==='rot'?'°/s':real?'µT':'direction to north';if(summed(k))return k==='rot'?'° turned':F.g?'g·s':'m/s';if(F.tf!=='rate')return b;return {'m/s²':'m/s³','°/s':'°/s²'}[b]||(k==='mag'&&!real?'change per second':b+'/s')};
+const unit=k=>{const b=force(k)?F.g?'g':'m/s²':k==='rot'?'°/s':real?'µT':'direction to north, −1 to 1';if(summed(k))return k==='rot'?'° turned':F.g?'g·s':'m/s';if(F.tf!=='rate')return b;return {'m/s²':'m/s³','°/s':'°/s²'}[b]||(k==='mag'&&!real?'change per second':b+'/s')};
+const short=k=>({'direction to north, −1 to 1':'','° turned':'°','change per second':'1/s'})[unit(k)]??unit(k);
 const names=()=>room()?['East','North','Up']:AX;
 let lastA=null;
 let still=0,bias=[0,0,0],vel,pos,trip,cloud;
@@ -211,6 +212,7 @@ function fit(c){const r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(
 const line=(g,p,c,w=2)=>{g.strokeStyle=tint(c);g.lineWidth=w;g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()};
 const text=(g,t,x,y,c='#ffcc99',al='left')=>{g.fillStyle=tint(c);g.textAlign=al;g.fillText(t,x,y)};
 const nice=v=>{const e=10**Math.floor(Math.log10(v)),f=v/e;return (f<=1?1:f<=2?2:f<=5?5:10)*e};
+function unitTag(g,t,x,y){if(!t)return;const w=g.measureText(t).width;g.globalAlpha=.8;g.fillStyle=sci?'#121417':'#000';g.fillRect(x,y,w+8,17);g.globalAlpha=1;text(g,t,x+4,y+13,'#ffcc99')}
 function strip(c){
  const k=c.dataset.s,W=Math.max(30,Math.min(CAP,Math.round(F.win*chainFs))),[g,w,h]=fit(c),d=HIST[k].slice(-W),L=40;
  const fl=FLOOR[k]*(F.tf==='rate'?4:summed(k)?.3:1)*(F.hp&&k==='tot'?.17:1)/(F.g&&force(k)?9.81:1),str=v=>F.str?len(v):0;
@@ -218,19 +220,22 @@ function strip(c){
  const top=nice(m),b=sci?20:0,hh=(h-b)/2,y=v=>hh-v/top*(hh-8),X=j=>L+(w-L)*(j+W-d.length)/(W-1);
  for(const v of [top,0,-top]){line(g,[[L,y(v)],[w,y(v)]],v?'#2c3566':'#6272b8',1);text(g,+v.toPrecision(3),L-6,y(v)+5,'#cc99cc','right')}
  if(sci)for(let i=0;i<4;i++){const x=L+(w-L)*i/3,t=-F.win*(1-i/3);line(g,[[x,8],[x,h-b-8]],'#2c3566',1);text(g,t?+t.toFixed(1)+' s':'now',i===3?w:x,h-3,'#cc99cc',['left','center','center','right'][i])}
- if(d.length<2)return;
+ const tag=()=>unitTag(g,short(k),L+1,9);
+ if(d.length<2)return tag();
  if(F.str)line(g,d.map((v,j)=>[X(j),y(len(v))]),'#fff',1.5);
  AX.forEach((a,i)=>line(g,d.map((v,j)=>[X(j),y(v[i])]),C[a],sci?1.6:2));
+ tag();
 }
 function spectrum(){
  const [g,w,h]=fit($('spec')),Q=F.res,H=Q/2,d=FIL.lin.slice(-Q);$('hz').textContent='–';
  const B=28,fs=rate||60,bw=(w-4)/B,mags=[];
- text(g,'0',0,h-2,'#cc99cc');text(g,(fs/4).toFixed(0),w/2,h-2,'#cc99cc','center');text(g,(fs/2).toFixed(0),w,h-2,'#cc99cc','right');
+ text(g,'0 Hz',0,h-2,'#cc99cc');text(g,(fs/4).toFixed(0)+' Hz',w/2,h-2,'#cc99cc','center');text(g,(fs/2).toFixed(0)+' Hz',w,h-2,'#cc99cc','right');
  line(g,[[0,h-20],[w,h-20]],'#7a5c86',1);if(d.length<Q)return;
  const mean=[0,1,2].map(i=>d.reduce((s,v)=>s+v[i],0)/Q);
  for(let k=1;k<=H;k++){let s=0;for(let i=0;i<3;i++){let re=0,im=0;d.forEach((v,j)=>{const q=(v[i]-mean[i])*(.5-.5*Math.cos(2*Math.PI*j/(Q-1))),p=2*Math.PI*k*j/Q;re+=q*Math.cos(p);im+=q*Math.sin(p)});s+=re*re+im*im}mags.push(Math.sqrt(s)*4/Q)}
  const best=mags.indexOf(Math.max(...mags)),top=Math.max(.4,mags[best]);if(mags[best]>.08)$('hz').textContent=((best+1)*fs/Q).toFixed(1)+' Hz';
  for(let b=0;b<B;b++){const m=Math.max(...mags.slice(Math.floor(b*H/B),Math.floor((b+1)*H/B))),q=(F.db?Math.max(0,1+Math.log10(m/top+1e-9)/2.5):m/top)*(h-26);g.fillStyle=tint('#99aaff');g.beginPath();g.roundRect(b*bw+1,h-21-q,bw-2,q,[4,4,0,0]);g.fill()}
+ const tl=F.db?`Top: ${(20*Math.log10(top)).toFixed(0)} dB re 1 m/s²`:`Top: ${top.toFixed(2)} m/s²`;unitTag(g,tl,w-g.measureText(tl).width-8,0);
 }
 const upV=()=>Mx?Mx[2]:[0,0,1];
 function horizon(){
@@ -267,7 +272,7 @@ function view3(){
  const O=[0,0,0],Q=p=>P(p.map(v=>v*scale),O);
  for(let i=-2;i<=2;i++){line(g,[Q([i/2,-1,-1]),Q([i/2,1,-1])],'#4b3558',1);line(g,[Q([-1,i/2,-1]),Q([1,i/2,-1])],'#4b3558',1)}
  for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]])line(g,[Q([x,y,-1]),Q([x,y,1])],'#2e2138',1);
- AX.forEach((k,i)=>{const e=[-1,-1,-1];e[i]=1.12;const q=Q(e);line(g,[Q([-1,-1,-1]),q],C[k],2);text(g,kind==='path'||kind==='vel'?['E','N','Up'][i]:k,q[0]+4,q[1]-4,'#fff')});
+ AX.forEach((k,i)=>{const e=[-1,-1,-1];e[i]=1.12;const q=Q(e);line(g,[Q([-1,-1,-1]),q],C[k],2);text(g,(kind==='path'||kind==='vel'?['E','N','Up'][i]:k)+(KIND[kind][1]||real?` (${KIND[kind][1]||'µT'})`:''),Math.min(w-46,q[0]+4),q[1]-4,'#fff')});
  text(g,`Box ${+(box*2).toPrecision(3)}${kind==='mag'&&!real?'':' '+(KIND[kind][1]||'µT')} wide`,2,16,'#cc99cc');
  if(kind!=='path')line(g,[Q([-.05,0,0]),Q([.05,0,0])],'#fff',1),line(g,[Q([0,0,-.05]),Q([0,0,.05])],'#fff',1);
  const m=Math.max(.05,...d.map(p=>p[3])),col=p=>RAMP[Math.min(5,Math.floor(p[3]/m*5.99))];
@@ -282,10 +287,10 @@ function view3(){
  }else pts.forEach((q,i)=>{g.fillStyle=col(d[i]);g.globalAlpha=.85;g.beginPath();g.arc(q[0],q[1],2.2*q[2],0,7);g.fill();g.globalAlpha=1});
  if(pts.length){const q=pts.at(-1);g.fillStyle=tint('#fff');g.beginPath();g.arc(q[0],q[1],5,0,7);g.fill()}
  const now=E(kind==='path'?pos:kind==='vel'?vel:(kind==='acc'?lastA:magV)||[0,0,0]),lab=kind==='path'||kind==='vel'?['East','North','Up']:AX;
- xyz($('r3'),now,2,lab);
+ const u3=KIND[kind][1]||(real?'µT':'');xyz($('r3'),now,2,lab,u3);
  const o=[['Speed',len(vel).toFixed(2)+' m/s'],['Moved',trip.toFixed(1)+' m'],['Samples',d.length.toLocaleString()]];$('n3').querySelectorAll('b').forEach((b,i)=>b.textContent=o[i][1]);
 }
-function xyz(el,v,dp,lab=AX){if(!el.children.length)el.innerHTML=AX.map(k=>`<div style="border-color:var(--${k})"><small></small><b></b></div>`).join('');[...el.children].forEach((d,i)=>{d.firstChild.textContent=lab[i];const f=v?v[i].toFixed(dp):'–';d.lastChild.textContent=/^-0\.?0*$/.test(f)?f.slice(1):f})}
+function xyz(el,v,dp,lab=AX,u=''){if(!el.children.length)el.innerHTML=AX.map(k=>`<div style="border-color:var(--${k})"><small></small><b></b></div>`).join('');[...el.children].forEach((d,i)=>{d.firstChild.textContent=lab[i]+(u?` (${u})`:'');const f=v?v[i].toFixed(dp):'–';d.lastChild.textContent=/^-0\.?0*$/.test(f)?f.slice(1):f})}
 $('n3').innerHTML=['Speed','Moved','Samples'].map(t=>`<div><small>${t}</small><b>–</b></div>`).join('');
 
 let tick=0;
@@ -294,7 +299,7 @@ function frame(){
  if(tick%2===0)sec.querySelectorAll('[data-s]').forEach(strip);
  if(page==='map')view3();
  if(tick%6)return;
- sec.querySelectorAll('[data-v]').forEach(e=>{const k=e.dataset.v;xyz(e,HIST[k].at(-1),k==='rot'?0:k==='mag'&&real?1:2,names())});
+ sec.querySelectorAll('[data-v]').forEach(e=>{const k=e.dataset.v;xyz(e,HIST[k].at(-1),k==='rot'?0:k==='mag'&&real?1:2,names(),short(k))});
  if(page==='acc'){const t=HIST.tot.at(-1);$('gn').textContent=t?(len(t)/9.81).toFixed(2)+' g':'–';$('gp').textContent=peak?peak.toFixed(2)+' g':'–';spectrum()}
  if(page==='rot'){[['pi',1],['ro',2],['ya',0]].forEach(([i,k])=>$(i).textContent=ori?Math.round(ori[k])+'°':'–');horizon();bubble()}
  if(page==='mag'){compass();$('hd').textContent=head===null?'–':Math.round(head)%360+'° '+['N','NE','E','SE','S','SW','W','NW'][Math.round(head/45)%8];
