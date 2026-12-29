@@ -20,7 +20,13 @@ button:active{filter:brightness(1.5)}:focus-visible{outline:3px solid #fff;outli
 .top::before,.bot::before{content:"";position:absolute;right:0;height:16px;width:58%;border-left:5px solid #000;background:linear-gradient(90deg,var(--f2) 0 38%,#000 38% calc(38% + 5px),var(--f3) calc(38% + 5px) 82%,#000 82% calc(82% + 5px),var(--li) calc(82% + 5px))}
 .top::before{top:0}.bot::before{bottom:0;background:linear-gradient(90deg,var(--f3) 0 60%,#000 60% calc(60% + 5px),var(--f2) calc(60% + 5px))}
 h1{font-size:30px;line-height:1;margin:0;color:var(--or);font-weight:600}#stat{font-size:15px;color:var(--bl);text-align:right}
-.mid{display:grid;grid-template-columns:var(--w) minmax(0,1fr);gap:0 12px;padding:5px 0}
+#hr{text-align:right}#fb{min-height:44px;padding:0;background:none}#fb::before{content:none}#fb span{display:inline-block;background:var(--n2);border-radius:15px;padding:7px 14px;font-size:15px}#fb.act span{background:var(--pe)}#fb[aria-expanded=true] span{background:#fff}
+#fil{position:absolute;left:calc(var(--w) + 8px);right:0;bottom:5px;max-height:66%;overflow-y:auto;overscroll-behavior:contain;background:#0b1638;border:3px solid var(--f2);border-radius:22px;padding:0 12px 12px}
+#fil header{position:sticky;top:0;background:#0b1638;display:flex;justify-content:space-between;align-items:center;font-size:21px;color:#fff;padding:6px 0;z-index:1}
+#fil h3{margin:14px 0 4px;font-size:17px;font-weight:600;color:var(--li)}#fil p{margin:8px 0;font-size:14px}
+#fil button{min-height:44px;border-radius:12px;padding:0 10px;background:var(--fr);color:#fff;font-size:15px;flex:1 1 auto;text-transform:none}#fil button[aria-pressed=true]{background:#fff;color:#000}#fil header button{flex:none;background:var(--or);color:#000;border-radius:22px;padding:0 18px}
+#fil .o{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}#fil label{display:block;font-size:15px;color:var(--pe);margin-bottom:3px;text-transform:none}
+.mid{position:relative;display:grid;grid-template-columns:var(--w) minmax(0,1fr);gap:0 12px;padding:5px 0}
 nav{display:flex;flex-direction:column;gap:5px}
 nav button{min-height:52px;text-align:right;padding:0 8px 6px 4px;display:flex;align-items:flex-end;justify-content:flex-end}
 nav button[aria-pressed=true]{background:#fff!important}nav i{flex:1;background:var(--fr)}
@@ -41,25 +47,25 @@ p{margin:0;text-transform:none;font:15px/1.4 'Helvetica Neue',Arial,sans-serif;c
 #note{background:#1c1a34;border-radius:14px;padding:10px 14px;margin-bottom:12px}#sim{background:var(--bl);min-height:44px;border-radius:22px;padding:0 18px;margin-top:8px;display:block}
 </style></head><body>
 <div id="app">
-<div class="top"><div><h1>Sensor array</h1><div id="stat" role="status">Standby</div></div></div>
+<div class="top"><div><h1>Sensor array</h1><div id="hr"><div id="stat" role="status">Standby</div><button id="fb" aria-expanded="false" aria-controls="fil">Filters</button></div></div></div>
 <div class="mid"><nav id="nav"></nav><main>
  <div id="note"><p id="msg">Tap Activate and allow motion access. Hold the phone flat for a moment to lock on to north.</p><button id="sim" hidden>Run simulation</button></div>
- <section id="p-all"><h2>Acceleration <span>m/s²</span></h2><div class="xyz" data-v="lin"></div><canvas class="strip" data-s="lin"></canvas>
-  <h2>Rotation <span>°/s</span></h2><canvas class="strip" data-s="rot"></canvas>
-  <h2>Magnetic <span class="mu"></span></h2><div class="xyz" data-v="mag"></div><canvas class="strip" data-s="mag"></canvas></section>
- <section id="p-acc"><h2>Total, with gravity <span>m/s²</span></h2><div class="xyz" data-v="tot"></div><canvas class="strip" data-s="tot"></canvas>
-  <h2>Motion only <span>m/s²</span></h2><div class="xyz" data-v="lin"></div><canvas class="strip" data-s="lin"></canvas>
+ <section id="p-all"><h2>Acceleration <span data-u="lin"></span></h2><div class="xyz" data-v="lin"></div><canvas class="strip" data-s="lin"></canvas>
+  <h2>Rotation <span data-u="rot"></span></h2><canvas class="strip" data-s="rot"></canvas>
+  <h2>Magnetic <span data-u="mag"></span></h2><div class="xyz" data-v="mag"></div><canvas class="strip" data-s="mag"></canvas></section>
+ <section id="p-acc"><h2>Total, with gravity <span data-u="tot"></span></h2><div class="xyz" data-v="tot"></div><canvas class="strip" data-s="tot"></canvas>
+  <h2>Motion only <span data-u="lin"></span></h2><div class="xyz" data-v="lin"></div><canvas class="strip" data-s="lin"></canvas>
   <div class="nums"><div><small>Force now</small><b id="gn">–</b></div><div><small>Peak force</small><b id="gp">–</b></div><div><small>Vibration</small><b id="hz">–</b></div></div>
   <h2>Vibration spectrum <span>Hz</span></h2><canvas class="spec" id="spec"></canvas></section>
  <section id="p-rot"><div class="nums"><div><small>Pitch</small><b id="pi">–</b></div><div><small>Roll</small><b id="ro">–</b></div><div><small>Yaw</small><b id="ya">–</b></div></div>
   <div class="dials"><canvas id="hor" role="img" aria-label="Artificial horizon"></canvas><canvas id="bub" role="img" aria-label="Level bubble"></canvas></div>
-  <h2>Rotation rate <span>°/s</span></h2><div class="xyz" data-v="rot"></div><canvas class="strip" data-s="rot"></canvas></section>
- <section id="p-mag"><h2>Magnetic field <span class="mu"></span></h2><div class="xyz" data-v="mag"></div><canvas class="strip" data-s="mag"></canvas>
+  <h2>Rotation <span data-u="rot"></span></h2><div class="xyz" data-v="rot"></div><canvas class="strip" data-s="rot"></canvas></section>
+ <section id="p-mag"><h2>Magnetic field <span data-u="mag"></span></h2><div class="xyz" data-v="mag"></div><canvas class="strip" data-s="mag"></canvas>
   <div class="dials"><canvas id="cmp" role="img" aria-label="Compass"></canvas><div class="nums" style="grid-template-columns:1fr;align-content:center;gap:12px"><div><small>Heading</small><b id="hd">–</b></div><div><small id="mtl">Compass error</small><b id="mt">–</b></div></div></div>
   <p id="mnote"></p></section>
  <section id="p-map"><div class="pills" id="kinds"></div><canvas id="c3" role="img" aria-label="Accumulated 3D profile. Drag to rotate."></canvas>
   <div class="xyz" id="r3"></div><div class="nums" id="n3"></div><p id="d3"></p></section>
-</main></div>
+</main><div id="fil" role="group" aria-label="Filters" hidden></div></div>
 <div class="bot"><div><button id="go">Activate</button><button id="zero">Reset</button><button id="snd" aria-pressed="true">Sound on</button></div></div>
 </div>
 <script>
@@ -70,13 +76,36 @@ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.hypot(...a);
 const rotM=(a,b,g)=>{const ca=Math.cos(a*R),sa=Math.sin(a*R),cb=Math.cos(b*R),sb=Math.sin(b*R),cg=Math.cos(g*R),sg=Math.sin(g*R);
  return [[ca*cg-sa*sb*sg,-sa*cb,ca*sg+sa*sb*cg],[sa*cg+ca*sb*sg,ca*cb,sa*sg-ca*sb*cg],[-cb*sg,sb,cb*cg]]};
 const mul=(m,v)=>m.map(r=>dot(r,v)),mulT=(m,v)=>[0,1,2].map(i=>m[0][i]*v[0]+m[1][i]*v[1]+m[2][i]*v[2]);
-const N=360,HIST={tot:[],lin:[],rot:[],mag:[]},FLOOR={tot:12,lin:2,rot:40,mag:1};
+const CAP=1500,RAW=[],FIL={tot:[],lin:[],rot:[],mag:[]},HIST={tot:[],lin:[],rot:[],mag:[]},FLOOR={tot:12,lin:2,rot:40,mag:1};
 let page='all',kind='path',on=false,sim=false,sound=true,heard=0,first=0,n=0,rate=0,rt=0,rn=0,lock=null,peak=0;
 let ori=null,Mx=null,sgn=0,off=null,head=null,herr=null,real=false,magV=null,T=0;
+const DEF={lp:0,med:0,hp:0,ax:'dev',tf:'val',g:0,str:0,win:6,res:128,db:0,still:.35,leak:8};
+let F={...DEF};try{Object.assign(F,JSON.parse(localStorage.getItem('sen-f'))||{})}catch{}
+let tare=null,chain={},chainFs=60;
+// second-order Butterworth low or high pass, started at rest on the first value so it doesn't ring
+function biquad(type,fc,fs){
+ const w=2*Math.PI*Math.min(fc,fs*.45)/fs,c=Math.cos(w),q=Math.sin(w)/Math.SQRT2,a0=1+q,h=type==='hp',b=(h?1+c:1-c)/2/a0,b1=(h?-2:2)*b,a1=-2*c/a0,a2=(1-q)/a0;let x1,x2,y1,y2;
+ return x=>{if(x1===undefined){x1=x2=x;y1=y2=h?0:x}const y=b*x+b1*x1+b*x2-a1*y1-a2*y2;x2=x1;x1=x;y2=y1;y1=y;return y}}
+const median=()=>{const b=[];return x=>{b.push(x);if(b.length>5)b.shift();return [...b].sort((p,q)=>p-q)[b.length>>1]}};
+const room=()=>F.ax==='room'&&!!Mx, force=k=>k==='tot'||k==='lin', summed=k=>F.tf==='sum'&&(k==='lin'||k==='rot');
+function feed(k,v,smp){ // one reading through: axes, spikes, smoothing, drift, zero, rate or total, units
+ if(F.ax==='room'&&smp.m){const e=mul(smp.m,v),c=Math.cos(smp.off*R),s=Math.sin(smp.off*R);v=[e[0]*c+e[1]*s,-e[0]*s+e[1]*c,e[2]]}
+ const ch=chain[k]||={f:[0,1,2].map(()=>[F.med&&median(),F.lp&&biquad('lp',F.lp,chainFs),F.hp&&biquad('hp',F.hp,chainFs)].filter(Boolean)),sum:[0,0,0],prev:null};
+ let y=v.map((x,i)=>ch.f[i].reduce((q,fn)=>fn(q),x));
+ FIL[k].push(y);if(FIL[k].length>CAP)FIL[k].shift();
+ if(tare?.[k])y=y.map((x,i)=>x-tare[k][i]);
+ let o=y;if(F.tf==='rate'){o=ch.prev?y.map((x,i)=>(x-ch.prev[i])/smp.dt):[0,0,0];ch.prev=y}else if(summed(k)){ch.sum=ch.sum.map((q,i)=>q+y[i]*smp.dt);o=ch.sum}
+ if(F.g&&force(k))o=o.map(x=>x/9.81);
+ HIST[k].push(o);if(HIST[k].length>CAP)HIST[k].shift();
+}
+const feedAll=q=>{for(const k in HIST)if(q[k])feed(k,q[k],q)};
+function refilter(){chain={};if(rate>5)chainFs=rate;for(const k in HIST)HIST[k].length=FIL[k].length=0;RAW.forEach(feedAll)}
+const unit=k=>{const b=force(k)?F.g?'g':'m/s²':k==='rot'?'°/s':real?'µT':'direction to north';if(summed(k))return k==='rot'?'° turned':F.g?'g·s':'m/s';if(F.tf!=='rate')return b;return {'m/s²':'m/s³','°/s':'°/s²'}[b]||(k==='mag'&&!real?'change per second':b+'/s')};
+const names=()=>room()?['East','North','Up']:AX;
+let lastA=null;
 let still=0,bias=[0,0,0],vel,pos,trip,cloud;
-function zero(){vel=[0,0,0];pos=[0,0,0];trip=0;peak=0;cloud={path:[[0,0,0,0,0,0,0]],vel:[],acc:[],mag:[]};for(const k in HIST)HIST[k].length=0}
+function zero(){vel=[0,0,0];pos=[0,0,0];trip=0;peak=0;cloud={path:[[0,0,0,0,0,0,0]],vel:[],acc:[],mag:[]};for(const k in HIST)HIST[k].length=FIL[k].length=0;RAW.length=0;chain={}}
 zero();
-const push=(k,v)=>{const h=HIST[k];h.push(v);if(h.length>N)h.shift()};
 const add=(k,p,min)=>{const c=cloud[k],l=c.at(-1);if(l&&Math.hypot(p[0]-l[0],p[1]-l[1],p[2]-l[2])<min)return;c.push(p);if(c.length>2400)cloud[k]=c.filter((_,i)=>i%2===0||i===c.length-1)};
 
 function onOri(e){
@@ -105,15 +134,17 @@ function onMotion(e){
  if(!a)a=up?g.map((v,i)=>v-9.81*up[i]):[0,0,0];
  const r=e.rotationRate,w=r&&r.alpha!==null?[r.beta,r.gamma,r.alpha]:[0,0,0];
  const spin=w; // shown as x, y, z in degrees per second
- push('tot',g);push('lin',a);push('rot',spin);if(magV)push('mag',magV.slice());
+ lastA=a;
+ if(rate>5&&Math.abs(rate-chainFs)>chainFs*.15)refilter();
+ const smp={tot:g,lin:a,rot:spin,mag:magV&&magV.slice(),m:Mx,off:off||0,dt};RAW.push(smp);if(RAW.length>CAP)RAW.shift();feedAll(smp);
  peak=Math.max(peak,len(g)/9.81);
  add('acc',[...a,len(a)],.12);if(magV)add('mag',[...magV,len(magV)],len(magV)*.02);
  if(!Mx)return;
  // earth-frame motion: integrate to velocity, then position; zero the velocity whenever the phone is still
  let ea=mul(Mx,a);
- still=len(a)<.35&&len(w)<9?still+dt:0;
+ still=len(a)<F.still&&len(w)<9?still+dt:0;
  if(still>.35){bias=bias.map((b,i)=>b+(ea[i]-b)*.05);vel=vel.map(v=>v*.7)}
- else{ea=ea.map((v,i)=>v-bias[i]);const k=Math.exp(-dt/8);vel=vel.map((v,i)=>(v+ea[i]*dt)*k)}
+ else{ea=ea.map((v,i)=>v-bias[i]);const k=F.leak?Math.exp(-dt/F.leak):1;vel=vel.map((v,i)=>(v+ea[i]*dt)*k)}
  const st=vel.map(v=>v*dt);pos=pos.map((p,i)=>p+st[i]);trip+=len(st);
  const sp=len(vel);add('path',[...pos,sp,...ea],.01);add('vel',[...vel,sp],.015);
 }
@@ -158,19 +189,24 @@ const line=(g,p,c,w=2)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();p.forEach((
 const text=(g,t,x,y,c='#ffcc99',al='left')=>{g.fillStyle=c;g.textAlign=al;g.fillText(t,x,y)};
 const nice=v=>{const e=10**Math.floor(Math.log10(v)),f=v/e;return (f<=1?1:f<=2?2:f<=5?5:10)*e};
 function strip(c){
- const [g,w,h]=fit(c),d=HIST[c.dataset.s],L=34,top=nice(Math.max(FLOOR[c.dataset.s],...d.map(v=>Math.max(Math.abs(v[0]),Math.abs(v[1]),Math.abs(v[2]))))),y=v=>h/2-v/top*(h/2-8);
- for(const v of [top,0,-top]){line(g,[[L,y(v)],[w,y(v)]],v?'#3a2a44':'#7a5c86',1);text(g,+v.toFixed(2),L-6,y(v)+5,'#cc99cc','right')}
- if(d.length>1)AX.forEach((k,i)=>line(g,d.map((v,j)=>[L+(w-L)*(j+N-d.length)/(N-1),y(v[i])]),C[k]));
+ const k=c.dataset.s,W=Math.max(30,Math.min(CAP,Math.round(F.win*chainFs))),[g,w,h]=fit(c),d=HIST[k].slice(-W),L=40;
+ const fl=FLOOR[k]*(F.tf==='rate'?4:summed(k)?.3:1)*(F.hp&&k==='tot'?.17:1)/(F.g&&force(k)?9.81:1),str=v=>F.str?len(v):0;
+ let m=fl;for(const v of d)m=Math.max(m,Math.abs(v[0]),Math.abs(v[1]),Math.abs(v[2]),str(v));
+ const top=nice(m),y=v=>h/2-v/top*(h/2-8),X=j=>L+(w-L)*(j+W-d.length)/(W-1);
+ for(const v of [top,0,-top]){line(g,[[L,y(v)],[w,y(v)]],v?'#2c3566':'#6272b8',1);text(g,+v.toPrecision(3),L-6,y(v)+5,'#cc99cc','right')}
+ if(d.length<2)return;
+ if(F.str)line(g,d.map((v,j)=>[X(j),y(len(v))]),'#fff',1.5);
+ AX.forEach((a,i)=>line(g,d.map((v,j)=>[X(j),y(v[i])]),C[a]));
 }
 function spectrum(){
- const [g,w,h]=fit($('spec')),d=HIST.lin.slice(-128);$('hz').textContent='–';
+ const [g,w,h]=fit($('spec')),Q=F.res,H=Q/2,d=FIL.lin.slice(-Q);$('hz').textContent='–';
  const B=28,fs=rate||60,bw=(w-4)/B,mags=[];
  text(g,'0',0,h-2,'#cc99cc');text(g,(fs/4).toFixed(0),w/2,h-2,'#cc99cc','center');text(g,(fs/2).toFixed(0),w,h-2,'#cc99cc','right');
- line(g,[[0,h-20],[w,h-20]],'#7a5c86',1);if(d.length<128)return;
- const mean=[0,1,2].map(i=>d.reduce((s,v)=>s+v[i],0)/128);
- for(let k=1;k<=64;k++){let s=0;for(let i=0;i<3;i++){let re=0,im=0;d.forEach((v,j)=>{const q=(v[i]-mean[i])*(.5-.5*Math.cos(2*Math.PI*j/127)),p=2*Math.PI*k*j/128;re+=q*Math.cos(p);im+=q*Math.sin(p)});s+=re*re+im*im}mags.push(Math.sqrt(s)/32)}
- const best=mags.indexOf(Math.max(...mags)),top=Math.max(.4,mags[best]);if(mags[best]>.08)$('hz').textContent=((best+1)*fs/128).toFixed(1)+' Hz';
- for(let b=0;b<B;b++){const m=Math.max(...mags.slice(Math.floor(b*64/B),Math.floor((b+1)*64/B))),q=m/top*(h-26);g.fillStyle='#99aaff';g.beginPath();g.roundRect(b*bw+1,h-21-q,bw-2,q,[4,4,0,0]);g.fill()}
+ line(g,[[0,h-20],[w,h-20]],'#7a5c86',1);if(d.length<Q)return;
+ const mean=[0,1,2].map(i=>d.reduce((s,v)=>s+v[i],0)/Q);
+ for(let k=1;k<=H;k++){let s=0;for(let i=0;i<3;i++){let re=0,im=0;d.forEach((v,j)=>{const q=(v[i]-mean[i])*(.5-.5*Math.cos(2*Math.PI*j/(Q-1))),p=2*Math.PI*k*j/Q;re+=q*Math.cos(p);im+=q*Math.sin(p)});s+=re*re+im*im}mags.push(Math.sqrt(s)*4/Q)}
+ const best=mags.indexOf(Math.max(...mags)),top=Math.max(.4,mags[best]);if(mags[best]>.08)$('hz').textContent=((best+1)*fs/Q).toFixed(1)+' Hz';
+ for(let b=0;b<B;b++){const m=Math.max(...mags.slice(Math.floor(b*H/B),Math.floor((b+1)*H/B))),q=(F.db?Math.max(0,1+Math.log10(m/top+1e-9)/2.5):m/top)*(h-26);g.fillStyle='#99aaff';g.beginPath();g.roundRect(b*bw+1,h-21-q,bw-2,q,[4,4,0,0]);g.fill()}
 }
 const upV=()=>Mx?Mx[2]:[0,0,1];
 function horizon(){
@@ -221,7 +257,7 @@ function view3(){
   if(off!==null){const a=P(E(pos),ec),q=E(pos),b=P([q[0],q[1]+scale*.55,q[2]],ec);line(g,[a,b],'#ffcc99',2);text(g,'North',b[0]+4,b[1],'#ffcc99')}
  }else pts.forEach((q,i)=>{g.fillStyle=col(d[i]);g.globalAlpha=.85;g.beginPath();g.arc(q[0],q[1],2.2*q[2],0,7);g.fill();g.globalAlpha=1});
  if(pts.length){const q=pts.at(-1);g.fillStyle='#fff';g.beginPath();g.arc(q[0],q[1],5,0,7);g.fill()}
- const now=E(kind==='path'?pos:kind==='vel'?vel:(kind==='acc'?HIST.lin.at(-1):magV)||[0,0,0]),lab=kind==='path'||kind==='vel'?['East','North','Up']:AX;
+ const now=E(kind==='path'?pos:kind==='vel'?vel:(kind==='acc'?lastA:magV)||[0,0,0]),lab=kind==='path'||kind==='vel'?['East','North','Up']:AX;
  xyz($('r3'),now,2,lab);
  const o=[['Speed',len(vel).toFixed(2)+' m/s'],['Moved',trip.toFixed(1)+' m'],['Samples',d.length.toLocaleString()]];$('n3').querySelectorAll('b').forEach((b,i)=>b.textContent=o[i][1]);
 }
@@ -234,14 +270,14 @@ function frame(){
  if(tick%2===0)sec.querySelectorAll('[data-s]').forEach(strip);
  if(page==='map')view3();
  if(tick%6)return;
- sec.querySelectorAll('[data-v]').forEach(e=>{const k=e.dataset.v;xyz(e,HIST[k].at(-1),k==='rot'?0:k==='mag'&&real?1:2)});
+ sec.querySelectorAll('[data-v]').forEach(e=>{const k=e.dataset.v;xyz(e,HIST[k].at(-1),k==='rot'?0:k==='mag'&&real?1:2,names())});
  if(page==='acc'){const t=HIST.tot.at(-1);$('gn').textContent=t?(len(t)/9.81).toFixed(2)+' g':'–';$('gp').textContent=peak?peak.toFixed(2)+' g':'–';spectrum()}
  if(page==='rot'){[['pi',1],['ro',2],['ya',0]].forEach(([i,k])=>$(i).textContent=ori?Math.round(ori[k])+'°':'–');horizon();bubble()}
  if(page==='mag'){compass();$('hd').textContent=head===null?'–':Math.round(head)%360+'° '+['N','NE','E','SE','S','SW','W','NW'][Math.round(head/45)%8];
   $('mtl').textContent=real?'Field strength':'Compass error';$('mt').textContent=real?len(magV).toFixed(0)+' µT':herr>0?'± '+Math.round(herr)+'°':'–';
   $('mnote').textContent=real?'Live magnetometer. Earth’s field is about 25 to 65 µT; metal and magnets push it higher.':off===null&&on?'Hold the phone flat to lock on to north.':'Direction only. This browser gives a compass heading but not raw magnetometer values, so x, y and z are calculated: 1 means that side of the phone points straight at north.'}
- document.querySelectorAll('.mu').forEach(e=>e.textContent=real?'µT':'direction to north');
- $('stat').textContent=on?(sim?'Simulated · ':'')+Math.round(rate)+' readings/s':n?'Holding':'Standby';
+ document.querySelectorAll('[data-u]').forEach(e=>e.textContent=unit(e.dataset.u));
+ $('stat').textContent=on?(sim?'Simulated · ':'')+Math.round(rate)+' Hz':n?'Holding':'Standby';
 }
 function ui(){
  $('go').textContent=on?'Hold':n?'Resume':'Activate';
@@ -249,6 +285,35 @@ function ui(){
  for(const s of document.querySelectorAll('section'))s.hidden=s.id!=='p-'+page;
  $('kinds').innerHTML=Object.keys(KIND).map(k=>`<button data-k="${k}" aria-pressed="${k===kind}">${KIND[k][0]}</button>`).join('');$('d3').textContent=KIND[kind][2]+(kind==='path'||kind==='vel'?' Phone sensors drift, so treat this as a sketch: short moves with pauses work best.':'');
 }
+const OPT=[['Clean up',[['lp','Smoothing (low-pass)',[[0,'Off'],[10,'10 Hz'],[4,'4 Hz'],[1.5,'1.5 Hz']]],['med','Remove spikes (median)',[[0,'Off'],[1,'On']]],['hp','Remove gravity and slow drift (high-pass)',[[0,'Off'],[.3,'0.3 Hz'],[1,'1 Hz']]]]],
+ ['Transform',[['ax','Axes',[['dev','Phone x y z'],['room','Room E N Up']]],['tf','Show',[['val','Reading'],['rate','Rate of change'],['sum','Running total']]],['g','Force units',[[0,'m/s²'],[1,'g']]]]],
+ ['Plots',[['str','Overall strength line',[[0,'Off'],[1,'On']]],['win','Time shown',[[3,'3 s'],[6,'6 s'],[12,'12 s']]],['res','Vibration detail',[[128,'Fast'],[256,'Fine']]],['db','Vibration scale',[[0,'Linear'],[1,'Decibels']]]]],
+ ['3D path',[['still','Detects stops',[[.15,'Strict'],[.35,'Normal'],[.7,'Easy']]],['leak','Drift control',[[0,'Off'],[8,'Normal'],[2,'Strong']]]]]];
+const PRE=[['Raw',{}],['Smooth',{lp:4,med:1}],['Vibration',{hp:1,res:256,db:1}],['Room motion',{lp:4,ax:'room'}],['Angle turned',{tf:'sum'}]];
+const same=p=>Object.keys(DEF).every(k=>F[k]===({...DEF,...p})[k]);
+function menu(){
+ const b=(a,on,t)=>`<button ${a} aria-pressed="${on}">${t}</button>`;
+ const y=$('fil').scrollTop;
+ $('fil').innerHTML='<header>Filters<button data-x>Done</button></header><div class="o">'+PRE.map(([t,p],i)=>b(`data-pre="${i}"`,same(p)&&!tare,t)).join('')+'</div>'+
+  OPT.map(([h,rows])=>`<h3>${h}</h3>`+rows.map(([k,l,o])=>`<label>${l}</label><div class="o">`+o.map(([v,t],i)=>b(`data-f="${k}" data-i="${i}"`,F[k]===v,t)).join('')+'</div>').join('')+(h==='Transform'?'<div class="o">'+b('data-tare',!!tare,tare?'Clear zero point':'Set current reading as zero')+'</div>':'')).join('')+
+  '<p>Clean up and Transform change the plots and numbers. The 3D map, compass and peak force always use the unfiltered readings.</p>';
+ $('fil').scrollTop=y;
+ const n=Object.keys(DEF).filter(k=>F[k]!==DEF[k]).length+(tare?1:0);$('fb').innerHTML=`<span>Filters${n?' · '+n:''}</span>`;$('fb').classList.toggle('act',n>0);
+}
+const open=o=>{$('fil').hidden=!o;$('fb').setAttribute('aria-expanded',o)};
+$('fb').onclick=()=>{open($('fil').hidden);beep(1000,1400)};
+$('fil').onclick=e=>{
+ const t=e.target.closest('button');if(!t)return;beep(1300,1100);const D=t.dataset;
+ if('x' in D){open(false);$('fb').focus();return}
+ const ax=F.ax;
+ if('pre' in D){F={...DEF,...PRE[D.pre][1]};tare=null}
+ else if('tare' in D){if(tare)tare=null;else{tare={};for(const k in FIL){const q=FIL[k].slice(-30);if(q.length)tare[k]=[0,1,2].map(i=>q.reduce((s,v)=>s+v[i],0)/q.length)}}}
+ else F[D.f]=OPT.flatMap(o=>o[1]).find(o=>o[0]===D.f)[2][D.i][0];
+ if(F.ax!==ax)tare=null; // a zero point belongs to the axes it was taken in
+ try{localStorage.setItem('sen-f',JSON.stringify(F))}catch{}
+ const sel=Object.entries(D).map(([k,v])=>`[data-${k}="${v}"]`).join('');refilter();menu();$('fil').querySelector(sel)?.focus({preventScroll:true});
+};
+menu();
 $('nav').innerHTML=[['all','All','--or'],['acc','Force','--n2'],['rot','Attitude','--or'],['mag','Magnetic','--n2'],['map','3D map','--li']].map(([p,t,c])=>`<button data-p="${p}" style="background:var(${c})">${t}</button>`).join('')+'<i></i>';
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;page=b.dataset.p;beep(900,1300);ui();document.querySelector('main').scrollTop=0};
 $('kinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;scale=1;beep(1300,1100);ui()};
@@ -257,7 +322,7 @@ const run2=()=>{on=true;T=performance.now();ui()};
 $('sim').onclick=()=>{beep();run(true)};
 $('zero').onclick=()=>{zero();beep(700,700)};
 $('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',sound);beep()};
-window.probe=()=>({pos,vel,head,magV,off,sgn,trip,peak,rate}); // for checking the maths
+window.probe=()=>({pos,vel,head,magV,off,sgn,trip,peak,rate,F,HIST,FIL,tare,vib:$('hz').textContent}); // for checking the maths
 ui();frame();
 }
 </script></body></html>

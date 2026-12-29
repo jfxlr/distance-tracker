@@ -14,3 +14,6 @@ The whole app is `index.html`; there is no build step.
 Sci-fi console showing the phone's accelerometer, gyroscope and compass live: plots, numbers, vibration spectrum,
 artificial horizon, and a rotatable 3D map of estimated path, velocity, force and magnetic direction.
 iPhone browsers give only a compass heading, so magnetic x, y, z there are a calculated direction, not field strength.
+
+The Filters menu has low-pass, high-pass and median filters, phone or room axes, rate of change, running total,
+a zero point, units and plot settings. Peak force, the compass and the 3D map use unfiltered readings.
