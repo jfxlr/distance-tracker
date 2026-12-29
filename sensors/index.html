@@ -40,7 +40,7 @@ canvas{display:block;width:100%}.strip{height:118px}.spec{height:110px}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;line-height:1.05}
 .pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .pills button,.bot button{min-height:44px;border-radius:22px;padding:0 6px}.pills button{background:var(--n2);font-size:15px}.pills button[aria-pressed=true]{background:#fff}
-.bot button{flex:1}#go{background:var(--or);flex:1.6}#zero{background:var(--li)}#snd{background:var(--n2)}
+.pills.one{grid-template-columns:1fr}.bot button{flex:1}#go{background:var(--or);flex:1.6}#zero{background:var(--li)}#snd{background:var(--n2)}
 .dials{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dials canvas{aspect-ratio:1}
 #c3{height:min(46vh,430px);touch-action:none;cursor:grab}
 p{margin:0;text-transform:none;font:15px/1.4 'Helvetica Neue',Arial,sans-serif;color:var(--pe)}
@@ -54,7 +54,7 @@ p{margin:0;text-transform:none;font:15px/1.4 'Helvetica Neue',Arial,sans-serif;c
 .sci .hb span,.sci #fb.act span{background:#121417;border:1px solid #5a626c;border-radius:6px;padding:7px 11px;font-size:14px}.sci #fb.act span{border-color:#86a6ff;color:#a9c0ff}.sci #fb[aria-expanded=true] span{background:#eceff2;color:#121417}
 .sci .mid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:0}
 .sci nav{flex-direction:row;gap:0;border-bottom:1px solid var(--ru);margin-bottom:12px}.sci nav i{display:none}
-.sci nav button{flex:1 1 auto;min-height:44px;background:none!important;justify-content:center;align-items:center;padding:0 4px;color:var(--mu);font-size:15px;border-bottom:2px solid transparent}.sci nav button[aria-pressed=true]{color:#eceff2;border-color:#eceff2}
+.sci nav{overflow-x:auto}.sci nav button{flex:1 0 auto;min-height:44px;background:none!important;justify-content:center;align-items:center;padding:0 3px;color:var(--mu);font-size:clamp(12.5px,3.75vw,15px);border-bottom:2px solid transparent}.sci nav button[aria-pressed=true]{color:#eceff2;border-color:#eceff2}
 .sci h2{color:#eceff2;font-size:15px}.sci h2 span{color:var(--mu)}
 .sci .xyz div{border-left-width:3px;border-radius:0;padding-left:9px;line-height:1.2}.sci .nums{line-height:1.2}
 .sci .xyz small,.sci .nums small{color:var(--mu);font-size:13px}.sci .xyz b,.sci .nums b{color:#eceff2;font-size:22px;font-weight:500}
@@ -76,6 +76,11 @@ p{margin:0;text-transform:none;font:15px/1.4 'Helvetica Neue',Arial,sans-serif;c
   <h2>Motion only <span data-u="lin"></span></h2><div class="xyz" data-v="lin"></div><canvas class="strip" data-s="lin"></canvas>
   <div class="nums"><div><small>Force now</small><b id="gn">–</b></div><div><small>Peak force</small><b id="gp">–</b></div><div><small>Vibration</small><b id="hz">–</b></div></div>
   <h2>Vibration spectrum <span>Hz</span></h2><canvas class="spec" id="spec"></canvas></section>
+ <section id="p-mov"><h2>Velocity <span data-u="vel"></span></h2><div class="xyz" data-v="vel"></div><canvas class="strip" data-s="vel"></canvas>
+  <h2>Position <span data-u="pos"></span></h2><div class="xyz" data-v="pos"></div><canvas class="strip" data-s="pos"></canvas>
+  <div class="nums"><div><small>Speed</small><b id="msp">–</b></div><div><small>From start</small><b id="mds">–</b></div><div><small>State</small><b id="mst">–</b></div></div>
+  <div class="pills one"><button id="z0">Set velocity and position to zero</button></div>
+  <p>Velocity is acceleration added up over time, and position is velocity added up over time. Small sensor errors add up too, so velocity is pulled back to zero whenever the phone is still. Start from rest, move, then pause.</p></section>
  <section id="p-rot"><div class="nums"><div><small>Pitch</small><b id="pi">–</b></div><div><small>Roll</small><b id="ro">–</b></div><div><small>Yaw</small><b id="ya">–</b></div></div>
   <div class="dials"><canvas id="hor" role="img" aria-label="Artificial horizon"></canvas><canvas id="bub" role="img" aria-label="Level bubble"></canvas></div>
   <h2>Rotation <span data-u="rot"></span></h2><div class="xyz" data-v="rot"></div><canvas class="strip" data-s="rot"></canvas></section>
@@ -99,7 +104,7 @@ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.hypot(...a);
 const rotM=(a,b,g)=>{const ca=Math.cos(a*R),sa=Math.sin(a*R),cb=Math.cos(b*R),sb=Math.sin(b*R),cg=Math.cos(g*R),sg=Math.sin(g*R);
  return [[ca*cg-sa*sb*sg,-sa*cb,ca*sg+sa*sb*cg],[sa*cg+ca*sb*sg,ca*cb,sa*sg-ca*sb*cg],[-cb*sg,sb,cb*cg]]};
 const mul=(m,v)=>m.map(r=>dot(r,v)),mulT=(m,v)=>[0,1,2].map(i=>m[0][i]*v[0]+m[1][i]*v[1]+m[2][i]*v[2]);
-const CAP=1500,RAW=[],FIL={tot:[],lin:[],rot:[],mag:[]},HIST={tot:[],lin:[],rot:[],mag:[]},FLOOR={tot:12,lin:2,rot:40,mag:1};
+const CAP=1500,RAW=[],FIL={tot:[],lin:[],rot:[],mag:[]},NAV={vel:[],pos:[]},src=k=>NAV[k]||HIST[k],HIST={tot:[],lin:[],rot:[],mag:[]},FLOOR={tot:12,lin:2,rot:40,mag:1,vel:.5,pos:.2};
 let page='all',kind='path',on=false,sim=false,sound=true,heard=0,first=0,n=0,rate=0,rt=0,rn=0,lock=null,peak=0;
 let ori=null,Mx=null,sgn=0,off=null,head=null,herr=null,real=false,magV=null,T=0;
 const DEF={lp:0,med:0,hp:0,ax:'dev',tf:'val',g:0,str:0,win:6,res:128,db:0,still:.35,leak:8};
@@ -123,12 +128,12 @@ function feed(k,v,smp){ // one reading through: axes, spikes, smoothing, drift, 
 }
 const feedAll=q=>{for(const k in HIST)if(q[k])feed(k,q[k],q)};
 function refilter(){chain={};if(rate>5)chainFs=rate;for(const k in HIST)HIST[k].length=FIL[k].length=0;RAW.forEach(feedAll)}
-const unit=k=>{const b=force(k)?F.g?'g':'m/s²':k==='rot'?'°/s':real?'µT':'direction to north, −1 to 1';if(summed(k))return k==='rot'?'° turned':F.g?'g·s':'m/s';if(F.tf!=='rate')return b;return {'m/s²':'m/s³','°/s':'°/s²'}[b]||(k==='mag'&&!real?'change per second':b+'/s')};
+const unit=k=>{if(NAV[k])return k==='vel'?'m/s':'m';const b=force(k)?F.g?'g':'m/s²':k==='rot'?'°/s':real?'µT':'direction to north, −1 to 1';if(summed(k))return k==='rot'?'° turned':F.g?'g·s':'m/s';if(F.tf!=='rate')return b;return {'m/s²':'m/s³','°/s':'°/s²'}[b]||(k==='mag'&&!real?'change per second':b+'/s')};
 const short=k=>({'direction to north, −1 to 1':'','° turned':'°','change per second':'1/s'})[unit(k)]??unit(k);
-const names=()=>room()?['East','North','Up']:AX;
+const names=k=>room()||(NAV[k]&&Mx)?['East','North','Up']:AX;
 let lastA=null;
 let still=0,bias=[0,0,0],vel,pos,trip,cloud;
-function zero(){vel=[0,0,0];pos=[0,0,0];trip=0;peak=0;cloud={path:[[0,0,0,0,0,0,0]],vel:[],acc:[],mag:[]};for(const k in HIST)HIST[k].length=FIL[k].length=0;RAW.length=0;chain={}}
+function zero(){vel=[0,0,0];pos=[0,0,0];trip=0;peak=0;cloud={path:[[0,0,0,0,0,0,0]],vel:[],acc:[],mag:[]};for(const k in HIST)HIST[k].length=FIL[k].length=0;RAW.length=0;chain={};NAV.vel.length=NAV.pos.length=0}
 zero();
 const add=(k,p,min)=>{const c=cloud[k],l=c.at(-1);if(l&&Math.hypot(p[0]-l[0],p[1]-l[1],p[2]-l[2])<min)return;c.push(p);if(c.length>2400)cloud[k]=c.filter((_,i)=>i%2===0||i===c.length-1)};
 
@@ -169,6 +174,7 @@ function onMotion(e){
  still=len(a)<F.still&&len(w)<9?still+dt:0;
  if(still>.35){bias=bias.map((b,i)=>b+(ea[i]-b)*.05);vel=vel.map(v=>v*.7)}
  else{ea=ea.map((v,i)=>v-bias[i]);const k=F.leak?Math.exp(-dt/F.leak):1;vel=vel.map((v,i)=>(v+ea[i]*dt)*k)}
+ {const c=Math.cos((off||0)*R),q=Math.sin((off||0)*R);for(const [k,v] of [['vel',vel],['pos',pos]]){NAV[k].push([v[0]*c+v[1]*q,-v[0]*q+v[1]*c,v[2]]);if(NAV[k].length>CAP)NAV[k].shift()}}
  const st=vel.map(v=>v*dt);pos=pos.map((p,i)=>p+st[i]);trip+=len(st);
  const sp=len(vel);add('path',[...pos,sp,...ea],.01);add('vel',[...vel,sp],.015);
 }
@@ -214,8 +220,8 @@ const text=(g,t,x,y,c='#ffcc99',al='left')=>{g.fillStyle=tint(c);g.textAlign=al;
 const nice=v=>{const e=10**Math.floor(Math.log10(v)),f=v/e;return (f<=1?1:f<=2?2:f<=5?5:10)*e};
 function unitTag(g,t,x,y){if(!t)return;const w=g.measureText(t).width;g.globalAlpha=.8;g.fillStyle=sci?'#121417':'#000';g.fillRect(x,y,w+8,17);g.globalAlpha=1;text(g,t,x+4,y+13,'#ffcc99')}
 function strip(c){
- const k=c.dataset.s,W=Math.max(30,Math.min(CAP,Math.round(F.win*chainFs))),[g,w,h]=fit(c),d=HIST[k].slice(-W),L=40;
- const fl=FLOOR[k]*(F.tf==='rate'?4:summed(k)?.3:1)*(F.hp&&k==='tot'?.17:1)/(F.g&&force(k)?9.81:1),str=v=>F.str?len(v):0;
+ const k=c.dataset.s,W=Math.max(30,Math.min(CAP,Math.round(F.win*chainFs))),[g,w,h]=fit(c),d=src(k).slice(-W),L=40;
+ const fl=FLOOR[k]*(NAV[k]?1:F.tf==='rate'?4:summed(k)?.3:1)*(F.hp&&k==='tot'?.17:1)/(F.g&&force(k)?9.81:1),str=v=>F.str?len(v):0;
  let m=fl;for(const v of d)m=Math.max(m,Math.abs(v[0]),Math.abs(v[1]),Math.abs(v[2]),str(v));
  const top=nice(m),b=sci?20:0,hh=(h-b)/2,y=v=>hh-v/top*(hh-8),X=j=>L+(w-L)*(j+W-d.length)/(W-1);
  for(const v of [top,0,-top]){line(g,[[L,y(v)],[w,y(v)]],v?'#2c3566':'#6272b8',1);text(g,+v.toPrecision(3),L-6,y(v)+5,'#cc99cc','right')}
@@ -299,8 +305,9 @@ function frame(){
  if(tick%2===0)sec.querySelectorAll('[data-s]').forEach(strip);
  if(page==='map')view3();
  if(tick%6)return;
- sec.querySelectorAll('[data-v]').forEach(e=>{const k=e.dataset.v;xyz(e,HIST[k].at(-1),k==='rot'?0:k==='mag'&&real?1:2,names(),short(k))});
+ sec.querySelectorAll('[data-v]').forEach(e=>{const k=e.dataset.v;xyz(e,src(k).at(-1),k==='rot'?0:k==='mag'&&real?1:2,names(k),short(k))});
  if(page==='acc'){const t=HIST.tot.at(-1);$('gn').textContent=t?(len(t)/9.81).toFixed(2)+' g':'–';$('gp').textContent=peak?peak.toFixed(2)+' g':'–';spectrum()}
+ if(page==='mov'){const h=NAV.pos.length>0;$('msp').textContent=h?len(vel).toFixed(2)+' m/s':'–';$('mds').textContent=h?len(pos).toFixed(2)+' m':'–';$('mst').textContent=!h?'–':still>.35?'Still':'Moving'}
  if(page==='rot'){[['pi',1],['ro',2],['ya',0]].forEach(([i,k])=>$(i).textContent=ori?Math.round(ori[k])+'°':'–');horizon();bubble()}
  if(page==='mag'){compass();$('hd').textContent=head===null?'–':Math.round(head)%360+'° '+['N','NE','E','SE','S','SW','W','NW'][Math.round(head/45)%8];
   $('mtl').textContent=real?'Field strength':'Compass error';$('mt').textContent=real?len(magV).toFixed(0)+' µT':herr>0?'± '+Math.round(herr)+'°':'–';
@@ -317,7 +324,7 @@ function ui(){
 const OPT=[['Clean up',[['lp','Smoothing (low-pass)',[[0,'Off'],[10,'10 Hz'],[4,'4 Hz'],[1.5,'1.5 Hz']]],['med','Remove spikes (median)',[[0,'Off'],[1,'On']]],['hp','Remove gravity and slow drift (high-pass)',[[0,'Off'],[.3,'0.3 Hz'],[1,'1 Hz']]]]],
  ['Transform',[['ax','Axes',[['dev','Phone x y z'],['room','Room E N Up']]],['tf','Show',[['val','Reading'],['rate','Rate of change'],['sum','Running total']]],['g','Force units',[[0,'m/s²'],[1,'g']]]]],
  ['Plots',[['str','Overall strength line',[[0,'Off'],[1,'On']]],['win','Time shown',[[3,'3 s'],[6,'6 s'],[12,'12 s']]],['res','Vibration detail',[[128,'Fast'],[256,'Fine']]],['db','Vibration scale',[[0,'Linear'],[1,'Decibels']]]]],
- ['3D path',[['still','Detects stops',[[.15,'Strict'],[.35,'Normal'],[.7,'Easy']]],['leak','Drift control',[[0,'Off'],[8,'Normal'],[2,'Strong']]]]]];
+ ['Velocity and position',[['still','Detects stops',[[.15,'Strict'],[.35,'Normal'],[.7,'Easy']]],['leak','Drift control',[[0,'Off'],[8,'Normal'],[2,'Strong']]]]]];
 const PRE=[['Raw',{}],['Smooth',{lp:4,med:1}],['Vibration',{hp:1,res:256,db:1}],['Room motion',{lp:4,ax:'room'}],['Angle turned',{tf:'sum'}]];
 const same=p=>Object.keys(DEF).every(k=>F[k]===({...DEF,...p})[k]);
 function menu(){
@@ -325,7 +332,7 @@ function menu(){
  const y=$('fil').scrollTop;
  $('fil').innerHTML='<header>Filters<button data-x>Done</button></header><div class="o">'+PRE.map(([t,p],i)=>b(`data-pre="${i}"`,same(p)&&!tare,t)).join('')+'</div>'+
   OPT.map(([h,rows])=>`<h3>${h}</h3>`+rows.map(([k,l,o])=>`<label>${l}</label><div class="o">`+o.map(([v,t],i)=>b(`data-f="${k}" data-i="${i}"`,F[k]===v,t)).join('')+'</div>').join('')+(h==='Transform'?'<div class="o">'+b('data-tare',!!tare,tare?'Clear zero point':'Set current reading as zero')+'</div>':'')).join('')+
-  '<p>Clean up and Transform change the plots and numbers. The 3D map, compass and peak force always use the unfiltered readings.</p>';
+  '<p>Clean up and Transform change the plots and numbers. The Motion screen, 3D map, compass and peak force always use the unfiltered readings.</p>';
  $('fil').scrollTop=y;
  const n=Object.keys(DEF).filter(k=>F[k]!==DEF[k]).length+(tare?1:0);$('fb').innerHTML=`<span>Filters${n?' · '+n:''}</span>`;$('fb').classList.toggle('act',n>0);
 }
@@ -346,15 +353,16 @@ $('fil').onclick=e=>{
  const sel=Object.entries(D).map(([k,v])=>`[data-${k}="${v}"]`).join('');refilter();menu();$('fil').querySelector(sel)?.focus({preventScroll:true});
 };
 menu();
-$('nav').innerHTML=[['all','All','--or'],['acc','Force','--n2'],['rot','Attitude','--or'],['mag','Magnetic','--n2'],['map','3D map','--li']].map(([p,t,c])=>`<button data-p="${p}" style="background:var(${c})">${t}</button>`).join('')+'<i></i>';
+$('nav').innerHTML=[['all','All','--or'],['acc','Force','--n2'],['mov','Motion','--or'],['rot','Attitude','--n2'],['mag','Magnetic','--or'],['map','3D map','--li']].map(([p,t,c])=>`<button data-p="${p}" style="background:var(${c})">${t}</button>`).join('')+'<i></i>';
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;page=b.dataset.p;beep(900,1300);ui();document.querySelector('main').scrollTop=0};
 $('kinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;scale=1;beep(1300,1100);ui()};
 $('go').onclick=()=>{beep(on?1400:900,on?800:1700);on?halt():sim?run2():start()};
 const run2=()=>{on=true;T=performance.now();ui()};
 $('sim').onclick=()=>{beep();run(true)};
 $('zero').onclick=()=>{zero();beep(700,700)};
+$('z0').onclick=()=>{vel=[0,0,0];pos=[0,0,0];trip=0;NAV.vel.length=NAV.pos.length=0;cloud.path=[[0,0,0,0,0,0,0]];cloud.vel=[];beep(700,700)};
 $('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',sound);beep()};
-window.probe=()=>({pos,vel,head,magV,off,sgn,trip,peak,rate,F,HIST,FIL,tare,vib:$('hz').textContent}); // for checking the maths
+window.probe=()=>({pos,vel,head,magV,off,sgn,trip,peak,rate,NAV,F,HIST,FIL,tare,vib:$('hz').textContent}); // for checking the maths
 ui();frame();
 }
 </script></body></html>
