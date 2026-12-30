@@ -41,7 +41,7 @@ canvas{display:block;width:100%}.strip{height:118px}.spec{height:110px}
 .pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .pills button,.bot button{min-height:44px;border-radius:22px;padding:0 6px}.pills button{background:var(--n2);font-size:15px}.pills button[aria-pressed=true]{background:#fff}
 .pills.one{grid-template-columns:1fr}.pills.two{grid-template-columns:1fr 1fr}.pills .main,.sci .pills .main{background:var(--or);min-height:54px;font-size:19px}.sci .pills .main{background:#eceff2;color:#121417}
-#lv{margin-bottom:12px}#lres>*,#lv>*,#lhist>*,#p-light>p{margin-bottom:12px}#p-light .nums b{font-size:23px}.sci #p-light .nums b{font-size:19px}#scale{height:74px}#shot{height:auto;border-radius:8px;touch-action:manipulation}#lcal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}#lcal label{grid-column:1/-1;font-size:15px;text-transform:none}
+#lv{margin-bottom:12px}#lv.off>:not(#lnote){display:none}#lres>*,#lv>*,#lhist>*,#p-light>p{margin-bottom:12px}#p-light .nums b{font-size:23px}.sci #p-light .nums b{font-size:19px}#scale{height:74px}#shot{height:auto;border-radius:8px;touch-action:manipulation}#lcal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}#lcal label{grid-column:1/-1;font-size:15px;text-transform:none}
 #lcal input{font:16px var(--ff);height:44px;border-radius:8px;border:1px solid #5a626c;background:#0b1020;color:#fff;padding:0 10px}#lcal button{background:var(--n2);border-radius:22px;padding:0 16px;min-height:44px}.sci #lcal button{background:none;border:1px solid #5a626c;border-radius:7px}
 #lh div{display:grid;grid-template-columns:5.2em minmax(0,1fr) 5em;gap:8px;align-items:center;font-size:15px;text-transform:none;padding:3px 0}#lh i{height:10px;background:var(--or);border-radius:0 4px 4px 0}#lh b{font-weight:500;text-align:right;color:#fff}
 #app[data-page=light] #note{display:none}.bot button{flex:1}#go{background:var(--or);flex:1.6}#zero{background:var(--li)}#snd{background:var(--n2)}
@@ -378,11 +378,11 @@ $('lcal').onsubmit=e=>{e.preventDefault();const k=+$('lknown').value;if(!(k>0)||
 let stream=null,LV=[],LL=[],lctx=null,lastV=0,busy=false,session=0;
 const WIN=60;
 async function startLive(){
- if(busy)return;busy=true;const me=++session;$('lv').hidden=false;$('lnote').textContent='Starting camera…';let s;
+ if(busy)return;busy=true;const me=++session;$('lv').hidden=false;$('lv').classList.remove('off');$('lnote').textContent='Starting camera…';let s;
  try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:camSide,width:{ideal:640},height:{ideal:480}}});
   if(me!==session||page!=='light'){s.getTracks().forEach(t=>t.stop());busy=false;return}
   stream=s;LV=[];LL=[];$('vid').srcObject=s;await $('vid').play();$('live').textContent='Stop';$('lnote').textContent='Taking the first reading…';awake()}
- catch{if(s)s.getTracks().forEach(t=>t.stop());stopLive();$('lv').hidden=false;$('ln3').hidden=true;$('lnote').textContent='The camera did not start. Open this page in Safari, not inside another app, and allow camera access. Taking one photo still works.';busy=false;return}
+ catch{if(s)s.getTracks().forEach(t=>t.stop());stopLive();$('lv').hidden=false;$('lv').classList.add('off');$('lnote').textContent='The camera did not start. Open this page in Safari, not inside another app, and allow camera access. Taking one photo still works.';busy=false;return}
  busy=false;$('ln3').hidden=false;meter(me);
 }
 async function meter(me){
