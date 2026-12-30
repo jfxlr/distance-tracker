@@ -22,4 +22,4 @@ The Lab view button swaps the console look for a plain dark one with time axes; 
 
 The Motion screen plots velocity and position integrated from acceleration, zeroing velocity whenever the phone is still.
 
-The Light screen estimates lux and cd/m² from a photo's shutter, aperture and ISO plus its pixel brightness. Photos are read on the phone and not uploaded or kept. Live view is relative only.
+The Light screen estimates lux and cd/m² from a photo's shutter, aperture and ISO plus its pixel brightness. Photos are read on the phone and not uploaded or kept. Continuous reading takes a still about once a second with ImageCapture.takePhoto (iOS 18.4+); without exposure data it falls back to relative brightness.
