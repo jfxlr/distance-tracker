@@ -28,7 +28,7 @@ h1{font-size:30px;line-height:1;margin:0;color:var(--or);font-weight:600}#stat{f
 #fil .o{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}#fil label{display:block;font-size:15px;color:var(--pe);margin-bottom:3px;text-transform:none}
 .mid{position:relative;display:grid;grid-template-columns:var(--w) minmax(0,1fr);gap:0 12px;padding:5px 0}
 nav{display:flex;flex-direction:column;gap:5px}
-nav button{min-height:52px;text-align:right;padding:0 8px 6px 4px;display:flex;align-items:flex-end;justify-content:flex-end}
+nav button{flex:0 1 52px;min-height:40px;text-align:right;padding:0 8px 6px 4px;display:flex;align-items:flex-end;justify-content:flex-end}
 nav button[aria-pressed=true]{background:#fff!important}nav i{flex:1;background:var(--fr)}
 main{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 h2{font-size:17px;font-weight:600;margin:0 0 2px;color:var(--li);display:flex;justify-content:space-between;gap:8px}h2 span{color:var(--pe);font-weight:400;text-transform:none}.xyz b,.nums b{text-transform:none}
@@ -40,7 +40,11 @@ canvas{display:block;width:100%}.strip{height:118px}.spec{height:110px}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;line-height:1.05}
 .pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .pills button,.bot button{min-height:44px;border-radius:22px;padding:0 6px}.pills button{background:var(--n2);font-size:15px}.pills button[aria-pressed=true]{background:#fff}
-.pills.one{grid-template-columns:1fr}.bot button{flex:1}#go{background:var(--or);flex:1.6}#zero{background:var(--li)}#snd{background:var(--n2)}
+.pills.one{grid-template-columns:1fr}.pills.two{grid-template-columns:1fr 1fr}.pills .main,.sci .pills .main{background:var(--or);min-height:54px;font-size:19px}.sci .pills .main{background:#eceff2;color:#121417}
+#lres>*,#lv>*,#lhist>*,#p-light>p{margin-bottom:12px}#lres .nums b{font-size:23px}.sci #lres .nums b{font-size:20px}#scale{height:74px}#shot{height:auto;border-radius:8px;touch-action:manipulation}#lcal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}#lcal label{grid-column:1/-1;font-size:15px;text-transform:none}
+#lcal input{font:16px var(--ff);height:44px;border-radius:8px;border:1px solid #5a626c;background:#0b1020;color:#fff;padding:0 10px}#lcal button{background:var(--n2);border-radius:22px;padding:0 16px;min-height:44px}.sci #lcal button{background:none;border:1px solid #5a626c;border-radius:7px}
+#lh div{display:grid;grid-template-columns:5.2em minmax(0,1fr) 5em;gap:8px;align-items:center;font-size:15px;text-transform:none;padding:3px 0}#lh i{height:10px;background:var(--or);border-radius:0 4px 4px 0}#lh b{font-weight:500;text-align:right;color:#fff}
+#app[data-page=light] #note{display:none}.bot button{flex:1}#go{background:var(--or);flex:1.6}#zero{background:var(--li)}#snd{background:var(--n2)}
 .dials{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dials canvas{aspect-ratio:1}
 #c3{height:min(46vh,430px);touch-action:none;cursor:grab}
 p{margin:0;text-transform:none;font:15px/1.4 'Helvetica Neue',Arial,sans-serif;color:var(--pe)}
@@ -87,6 +91,20 @@ p{margin:0;text-transform:none;font:15px/1.4 'Helvetica Neue',Arial,sans-serif;c
  <section id="p-mag"><h2>Magnetic field <span data-u="mag"></span></h2><div class="xyz" data-v="mag"></div><canvas class="strip" data-s="mag"></canvas>
   <div class="dials"><canvas id="cmp" role="img" aria-label="Compass"></canvas><div class="nums" style="grid-template-columns:1fr;align-content:center;gap:12px"><div><small>Heading</small><b id="hd">–</b></div><div><small id="mtl">Compass error</small><b id="mt">–</b></div></div></div>
   <p id="mnote"></p></section>
+ <section id="p-light"><h2>Brightness <span>from a photo</span></h2>
+  <div class="pills two" id="cams"><button data-c="environment">Rear camera</button><button data-c="user">Front camera</button></div>
+  <div class="pills two" id="surf"><button data-r="0.18">Any scene</button><button data-r="0.85">White paper</button></div>
+  <div class="pills one"><button id="shoot" class="main">Take a reading</button></div>
+  <input type="file" id="cam" accept="image/*" capture="environment" hidden><input type="file" id="lib" accept="image/*" hidden>
+  <p id="lmsg" role="status">Take a photo of what you want to measure. It stays on this phone and is not saved.</p>
+  <div id="lres" hidden><div class="nums"><div><small>Light on it</small><b id="lx">–</b></div><div><small>Its brightness</small><b id="cd">–</b></div><div><small>Exposure</small><b id="ev">–</b></div></div>
+   <canvas id="scale" role="img" aria-label="Light level compared with familiar places"></canvas>
+   <canvas id="shot" role="img" aria-label="Your photo. Tap to measure a spot."></canvas><p id="spot"></p>
+   <form id="lcal"><label for="lknown">Have a light meter? Its reading in lux</label><input id="lknown" type="number" inputmode="decimal" min="0" step="any"><button>Calibrate</button></form></div>
+  <div class="pills two"><button id="pick">Use a saved photo</button><button id="live">Start live view</button></div>
+  <div id="lv" hidden><h2>Live brightness <span>% of full scale</span></h2><canvas class="strip" id="lplot" role="img" aria-label="Live relative brightness"></canvas>
+   <div class="nums"><div><small>Now</small><b id="ln">–</b></div><div><small>Center vs frame</small><b id="lc">–</b></div><div><small>Color</small><b id="lt">–</b></div></div><p id="lnote"></p></div>
+  <div id="lhist" hidden><h2>Past readings <span>lux</span></h2><div id="lh"></div></div><video id="vid" playsinline muted hidden></video></section>
  <section id="p-map"><div class="pills" id="kinds"></div><canvas id="c3" role="img" aria-label="Accumulated 3D profile. Drag to rotate."></canvas>
   <div class="xyz" id="r3"></div><div class="nums" id="n3"></div><p id="d3"></p></section>
 </main><div id="fil" role="group" aria-label="Filters" hidden></div></div>
@@ -299,11 +317,93 @@ function view3(){
 function xyz(el,v,dp,lab=AX,u=''){if(!el.children.length)el.innerHTML=AX.map(k=>`<div style="border-color:var(--${k})"><small></small><b></b></div>`).join('');[...el.children].forEach((d,i)=>{d.firstChild.textContent=lab[i]+(u?` (${u})`:'');const f=v?v[i].toFixed(dp):'–';d.lastChild.textContent=/^-0\.?0*$/.test(f)?f.slice(1):f})}
 $('n3').innerHTML=['Speed','Moved','Samples'].map(t=>`<div><small>${t}</small><b>–</b></div>`).join('');
 
+// light meter: a photo's shutter, aperture and ISO say how much light the camera needed
+let camSide='environment',refl=.18,shot=null,cal=1,past=[];
+try{cal=+localStorage.getItem('sen-luxcal')||1;past=JSON.parse(localStorage.getItem('sen-lux'))||[]}catch{}
+const keepL=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+function exif(buf){ // works for JPEG and HEIC: both hold the same block after an "Exif" marker
+ const u=new Uint8Array(buf),v=new DataView(buf);
+ for(let i=0;i<u.length-14;i++){
+  if(u[i]!==69||u[i+1]!==120||u[i+2]!==105||u[i+3]!==102||u[i+4]||u[i+5])continue;
+  const b=i+6,le=u[b]===73&&u[b+1]===73;if(!le&&!(u[b]===77&&u[b+1]===77))continue;
+  try{
+   const rat=o=>v.getUint32(b+o,le)/v.getUint32(b+o+4,le);
+   const read=o=>{const t={},n=v.getUint16(b+o,le);for(let k=0;k<n;k++){const e=b+o+2+k*12,type=v.getUint16(e+2,le);t[v.getUint16(e,le)]=type===5?rat(v.getUint32(e+8,le)):type===3?v.getUint16(e+8,le):type===4?v.getUint32(e+8,le):NaN}return t};
+   const top=read(v.getUint32(b+4,le));if(!top[0x8769])continue;
+   const x=read(top[0x8769]),q={t:x[0x829A],n:x[0x829D],iso:x[0x8827]};if(q.t>0&&q.n>0&&q.iso>0)return q;
+  }catch{}
+ }
+ return null;
+}
+const lin=c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4},LIN=Array.from({length:256},(_,i)=>lin(i));
+function mean(d,W,x0,y0,x1,y1){let r=0,g=0,b=0,n=0;for(let y=Math.max(0,y0|0);y<y1;y++)for(let x=Math.max(0,x0|0);x<Math.min(W,x1);x++){const i=(y*W+x)*4;if(i>=d.length)continue;r+=LIN[d[i]];g+=LIN[d[i+1]];b+=LIN[d[i+2]];n++}n||=1;return {y:(.2126*r+.7152*g+.0722*b)/n,r:r/n,g:g/n,b:b/n}}
+const sig=v=>v>=1000?(+v.toPrecision(2)).toLocaleString():v>=10?String(+v.toPrecision(2)):v.toFixed(v<1?2:1);
+async function measure(file){
+ if(!file)return;$('lmsg').textContent='Reading…';let e=null,img;
+ try{e=exif(await file.arrayBuffer());const url=URL.createObjectURL(file);img=new Image();img.src=url;await img.decode();URL.revokeObjectURL(url)}catch{$('lmsg').textContent='That photo could not be opened. Try taking a new one.';return}
+ if(!e){$('lres').hidden=true;$('lmsg').textContent='This photo has no exposure record, so its brightness can’t be worked out. Take one in the Camera app, then choose Use a saved photo.';return}
+ const W=240,H=Math.max(1,Math.round(W*img.naturalHeight/img.naturalWidth)),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,W,H);
+ shot={c,W,H,d:g.getImageData(0,0,W,H).data,e,ev:Math.log2(e.n*e.n/e.t)-Math.log2(e.iso/100),x:.5,y:.5};
+ $('lres').hidden=false;$('lmsg').textContent='';showShot();
+ past=[{t:Date.now(),lx:shot.lx},...past].slice(0,12);keepL('sen-lux',JSON.stringify(past));histL();
+}
+// a mid-tone (18%) in the picture sits at 0.125 x 2^EV cd/m²; other tones scale from it
+const lum=(q)=>.125*2**shot.ev*Math.max(q.y,.0005)/.18*cal;
+function solve(){const {d,W,H,x,y}=shot,r=W*.06,sp=mean(d,W,x*W-r,y*H-r,x*W+r,y*H+r),all=mean(d,W,0,0,W,H);shot.sp=sp;shot.L=lum(refl>.5?sp:all);shot.lx=Math.PI*shot.L/refl}
+function showShot(){
+ if(!shot)return;solve();const {e,sp}=shot;
+ $('lx').textContent=sig(shot.lx)+' lx';$('cd').textContent=sig(shot.L)+' cd/m²';$('ev').textContent=shot.ev.toFixed(1)+' EV';
+ const clip=sp.y>.93;$('spot').textContent=`${clip?'The circled spot is too bright to read: at least':'Circled spot:'} ${sig(lum(sp))} cd/m². Tap the photo to move it. Camera used ${e.t<.4?'1/'+Math.round(1/e.t):+e.t.toFixed(1)} s, f/${+e.n.toFixed(2)}, ISO ${e.iso}.${cal!==1?' Calibrated.':''}`;
+ $('shot').style.aspectRatio=shot.W+'/'+shot.H;drawShot();
+}
+function drawShot(){if(!shot||$('lres').hidden||!$('shot').clientWidth)return;
+ {const [g,w,h]=fit($('shot'));g.drawImage(shot.c,0,0,w,h);for(const [c,l] of [['#000',4],['#fff',2]]){g.strokeStyle=c;g.lineWidth=l;g.beginPath();g.arc(shot.x*w,shot.y*h,w*.06,0,7);g.stroke()}}
+ const [g,w,h]=fit($('scale')),X=v=>8+(w-16)*Math.max(0,Math.min(1,(Math.log10(v)+1)/6));
+ line(g,[[8,34],[w-8,34]],'#7a5c86',2);for(let p=-1;p<=5;p++)line(g,[[X(10**p),29],[X(10**p),39]],'#7a5c86',1);
+ const L=[[1,'Moon'],[50,'Lamp'],[500,'Office'],[10000,'Shade'],[1e5,'Sun']];L.forEach(([v,t],i)=>text(g,t,i===0?X(.1):X(v),56,'#cc99cc',i===4?'right':i?'center':'left'));
+ [['0.1',.1],['10',10],['1,000',1000],['100k lx',1e5]].forEach(([t,v],i)=>text(g,t,X(v),71,'#cc99cc',i===3?'right':i?'center':'left'));
+ const x=X(shot.lx);g.fillStyle=tint('#ffcc99');g.beginPath();g.moveTo(x,30);g.lineTo(x-8,14);g.lineTo(x+8,14);g.fill();
+}
+function histL(){$('lhist').hidden=!past.length;$('lh').replaceChildren(...past.map(q=>{const d=document.createElement('div'),a=document.createElement('span'),i=document.createElement('i'),b=document.createElement('b');a.textContent=new Date(q.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});i.style.width=Math.max(2,Math.min(100,(Math.log10(Math.max(q.lx,.1))+1)/6*100))+'%';b.textContent=sig(q.lx);d.append(a,i,b);return d}))}
+function lightUI(){for(const b of $('cams').children)b.setAttribute('aria-pressed',b.dataset.c===camSide);for(const b of $('surf').children)b.setAttribute('aria-pressed',+b.dataset.r===refl);$('cam').setAttribute('capture',camSide)}
+$('cams').onclick=e=>{const b=e.target.closest('button');if(!b)return;camSide=b.dataset.c;beep(1300,1100);lightUI();if(stream){stopLive();startLive()}};
+$('surf').onclick=e=>{const b=e.target.closest('button');if(!b)return;refl=+b.dataset.r;beep(1300,1100);lightUI();if(shot)showShot();if(refl>.5)$('lmsg').textContent='Lay white paper where you want to know the light, fill the circle with it, and keep your shadow off.';else $('lmsg').textContent=shot?'':'Take a photo of what you want to measure. It stays on this phone and is not saved.'};
+$('shoot').onclick=()=>{beep();stopLive();$('cam').click()};$('pick').onclick=()=>$('lib').click();
+for(const i of ['cam','lib'])$(i).onchange=e=>{const f=e.target.files[0];measure(f);e.target.value=''};
+$('shot').onclick=e=>{const b=$('shot').getBoundingClientRect();shot.x=(e.clientX-b.left)/b.width;shot.y=(e.clientY-b.top)/b.height;showShot()};
+$('lcal').onsubmit=e=>{e.preventDefault();const k=+$('lknown').value;if(!(k>0)||!shot)return;cal*=k/shot.lx;keepL('sen-luxcal',cal);$('lknown').value='';if(past[0])past[0].lx=k;keepL('sen-lux',JSON.stringify(past));histL();showShot()};
+// live view: relative only, unless the browser reports its exposure settings
+let stream=null,LV=[],lctx=null,lastV=0,busy=false;
+async function startLive(){
+ if(busy)return;busy=true;$('lv').hidden=false;$('lnote').textContent='Starting camera…';
+ try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:camSide,width:{ideal:320},height:{ideal:240}}});if(page!=='light'){s.getTracks().forEach(t=>t.stop());busy=false;return}
+  stream=s;$('vid').srcObject=s;await $('vid').play();LV=[];$('live').textContent='Stop live view';$('lnote').textContent='Quick changes and center against frame are reliable. The camera slowly adjusts itself, so steady levels are not: take a reading for those.'}
+ catch{stopLive();$('lv').hidden=false;$('lnote').textContent='The camera did not start. Allow camera access for this site and try again.'}
+ busy=false;
+}
+function stopLive(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;$('vid').srcObject=null}$('lv').hidden=true;$('live').textContent='Start live view'}
+$('live').onclick=()=>{beep();stream?stopLive():startLive()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopLive()});
+function liveFrame(){
+ if(tick%30===0)drawShot();
+ if(!stream||$('vid').readyState<2)return;const now=performance.now();if(now-lastV<45)return;lastV=now;
+ if(!lctx){const c=document.createElement('canvas');c.width=64;c.height=48;lctx=c.getContext('2d',{willReadFrequently:true})}
+ lctx.drawImage($('vid'),0,0,64,48);const d=lctx.getImageData(0,0,64,48).data,a=mean(d,64,0,0,64,48),m=mean(d,64,24,16,40,32);
+ LV.push([now,a.y*100]);while(LV.length&&now-LV[0][0]>F.win*1000)LV.shift();
+ const [g,w,h]=fit($('lplot')),L=40,top=nice(Math.max(5,...LV.map(q=>q[1]))),y=v=>h-22-v/top*(h-32);
+ for(const v of [0,top/2,top]){line(g,[[L,y(v)],[w,y(v)]],v?'#2c3566':'#6272b8',1);text(g,+v.toPrecision(3)+'%',L-5,y(v)+5,'#cc99cc','right')}
+ text(g,-F.win+' s',L,h-4,'#cc99cc');text(g,'now',w,h-4,'#cc99cc','right');line(g,LV.map(q=>[L+(w-L)*(1-(now-q[0])/F.win/1000),y(q[1])]),'#99aaff');
+ const st=Math.log2((m.y+1e-4)/(a.y+1e-4)),rb=Math.log2((a.r+1e-3)/(a.b+1e-3));$('ln').textContent=(a.y*100).toFixed(1)+'%';$('lc').textContent=(st>=0?'+':'−')+Math.abs(st).toFixed(1)+' stops';$('lt').textContent=rb>.5?'Warm':rb<-.5?'Cool':'Neutral';
+ const q=stream.getVideoTracks()[0]?.getSettings?.()||{};if(q.exposureTime>0&&q.iso>0){const ap=1.8,ev=Math.log2(ap*ap/(q.exposureTime/1e4))-Math.log2(q.iso/100),l=Math.PI*.125*2**ev*a.y/.18/.18*cal;$('lnote').textContent=`This browser reports exposure, so live light is about ${sig(l)} lux.`}
+}
+lightUI();histL();
+
 let tick=0;
 function frame(){
  requestAnimationFrame(frame);tick++;const sec=$('p-'+page);
  if(tick%2===0)sec.querySelectorAll('[data-s]').forEach(strip);
  if(page==='map')view3();
+ if(page==='light')liveFrame();
  if(tick%6)return;
  sec.querySelectorAll('[data-v]').forEach(e=>{const k=e.dataset.v;xyz(e,src(k).at(-1),k==='rot'?0:k==='mag'&&real?1:2,names(k),short(k))});
  if(page==='acc'){const t=HIST.tot.at(-1);$('gn').textContent=t?(len(t)/9.81).toFixed(2)+' g':'–';$('gp').textContent=peak?peak.toFixed(2)+' g':'–';spectrum()}
@@ -316,6 +416,7 @@ function frame(){
  $('stat').textContent=on?(sim?'Simulated · ':'')+Math.round(rate)+' Hz':n?'Holding':'Standby';
 }
 function ui(){
+ $('app').dataset.page=page;if(page!=='light')stopLive();
  $('go').textContent=on?'Hold':n?'Resume':'Activate';
  for(const b of $('nav').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.p===page);
  for(const s of document.querySelectorAll('section'))s.hidden=s.id!=='p-'+page;
@@ -353,7 +454,7 @@ $('fil').onclick=e=>{
  const sel=Object.entries(D).map(([k,v])=>`[data-${k}="${v}"]`).join('');refilter();menu();$('fil').querySelector(sel)?.focus({preventScroll:true});
 };
 menu();
-$('nav').innerHTML=[['all','All','--or'],['acc','Force','--n2'],['mov','Motion','--or'],['rot','Attitude','--n2'],['mag','Magnetic','--or'],['map','3D map','--li']].map(([p,t,c])=>`<button data-p="${p}" style="background:var(${c})">${t}</button>`).join('')+'<i></i>';
+$('nav').innerHTML=[['all','All','--or'],['acc','Force','--n2'],['mov','Motion','--or'],['rot','Attitude','--n2'],['mag','Magnetic','--or'],['light','Light','--n2'],['map','3D map','--li']].map(([p,t,c])=>`<button data-p="${p}" style="background:var(${c})">${t}</button>`).join('')+'<i></i>';
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;page=b.dataset.p;beep(900,1300);ui();document.querySelector('main').scrollTop=0};
 $('kinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;scale=1;beep(1300,1100);ui()};
 $('go').onclick=()=>{beep(on?1400:900,on?800:1700);on?halt():sim?run2():start()};
@@ -362,7 +463,7 @@ $('sim').onclick=()=>{beep();run(true)};
 $('zero').onclick=()=>{zero();beep(700,700)};
 $('z0').onclick=()=>{vel=[0,0,0];pos=[0,0,0];trip=0;NAV.vel.length=NAV.pos.length=0;cloud.path=[[0,0,0,0,0,0,0]];cloud.vel=[];beep(700,700)};
 $('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',sound);beep()};
-window.probe=()=>({pos,vel,head,magV,off,sgn,trip,peak,rate,NAV,F,HIST,FIL,tare,vib:$('hz').textContent}); // for checking the maths
+window.probe=()=>({pos,vel,head,magV,off,sgn,trip,peak,rate,shot,past,NAV,F,HIST,FIL,tare,vib:$('hz').textContent}); // for checking the maths
 ui();frame();
 }
 </script></body></html>

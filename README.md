@@ -21,3 +21,5 @@ a zero point, units and plot settings. Peak force, the compass and the 3D map us
 The Lab view button swaps the console look for a plain dark one with time axes; TNG switches back.
 
 The Motion screen plots velocity and position integrated from acceleration, zeroing velocity whenever the phone is still.
+
+The Light screen estimates lux and cd/m² from a photo's shutter, aperture and ISO plus its pixel brightness. Photos are read on the phone and not uploaded or kept. Live view is relative only.
